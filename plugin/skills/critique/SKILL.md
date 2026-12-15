@@ -22,7 +22,12 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
    - **Challenge mode**: `sources:` is empty or absent. Inform user: "Page `<target>` has no sources to audit against. I'll do a challenge analysis using the web — find contrary evidence and propose alternative viewpoints. Proceed? [y/n]." If no, abort gracefully (FC-3). If yes, proceed to step 4b.
 
 4a. **Fidelity mode setup:**
-   - Read the target page + each cited source's digest (follow wikilinks).
+   - Read the target page.
+   - Get its cited-source list: if `$wiki_path/wiki/_graph.json` exists, read `links[target].cites`
+     directly instead of re-parsing the target's `sources:` frontmatter by eye — same list, cheaper
+     lookup (see `graphify-wiki/SKILL.md` for the exact schema if the target's slug needs subfolder
+     resolution). Fall back to reading `sources:` frontmatter directly when there's no index.
+   - Read each cited source's digest (follow wikilinks).
    - Build prompt:
      ```bash
      prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \

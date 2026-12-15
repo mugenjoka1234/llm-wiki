@@ -84,9 +84,15 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
    - Do NOT update `MANIFEST.md` (summary pages are not raw sources).
    - Log entry verb is `rewrite` (not `ingest`).
 
-   **Graphify Integration**: Always execute `python3 scripts/graphify_wiki.py --wiki-root "$wiki_path"` after saving any new or updated synthesis page to compile and refresh the `_graph.json` semantic graph index.
-
 8. Append log entry to `wiki/log/<current-quarter>.md`.
+
+8b. **Refresh the graph index** (best-effort, non-blocking — never halts synthesis):
+    ```bash
+    python3 "$wiki_path/scripts/graphify_wiki.py" --wiki-root "$wiki_path" 2>&1
+    ```
+    A new or updated synthesis page needs its headings/entities/keywords/links reflected in
+    `_graph.json` for `/llm-wiki:graphify-wiki` lookups to stay accurate. Skip silently if
+    `$wiki_path/scripts/graphify_wiki.py` doesn't exist — not every wiki has this script yet.
 
 9. Report:
    - Default: "Synthesis digest written at `<path>`. N source pages synthesized."

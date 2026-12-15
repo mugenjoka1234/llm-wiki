@@ -1,6 +1,6 @@
 ---
 name: query
-description: Answer a question using the wiki's pre-synthesized knowledge. Reads index → finds matching pages → synthesizes answer with [[wikilink]] citations. Use when the user asks "what do we know about X", "tell me about Y", "what's the status of Z", "summarize X", "compare X and Y", "what are our gaps in Z", "what does the wiki say about X", or any question that a wiki reader would ask.
+description: Answer a question using the wiki's pre-synthesized knowledge. Reads index → finds matching pages → synthesizes answer with [[wikilink]] citations. Use when the user asks "what do we know about X", "tell me about Y", "what's the status of Z", "summarize X", "compare X and Y", "what are our gaps in Z", "what does the wiki say about X", "what cites X", "what's related to Y", "what links to Z", "what else was researched alongside X", or any question that a wiki reader would ask.
 ---
 
 # query skill
@@ -40,19 +40,41 @@ Parse JSON. If `source: none`, respond: "No wiki found here. Research first with
 
 **Multi-wiki queries:** To query across multiple wikis, invoke this skill once per wiki with `--wiki <path>`, then synthesize the combined answers. Example: `/llm-wiki:query --wiki ~/pm-hub/reporting-roadmap/wiki "what do we know about Square's reporting?"` queries specifically the reporting wiki regardless of cwd.
 
-### 2. Read index or semantic graph for orientation
+### 2. Read index for orientation
 
-1. Check if a semantic knowledge graph exists at `$wiki_path/wiki/_graph.json`.
-2. **If `_graph.json` exists**:
-   - Open it and lookup the query entity (e.g. `boram`) or search term (e.g. `rates`, `compliance`) under the `"entities"` or `"keywords"` nodes.
-   - Extract the `"path"`, `"start_line"`, and `"end_line"` for the matching targets.
-   - Use the `read_file` tool passing `start_line` and `end_line` parameters to read **only** those specific line ranges. This completely bypasses the need for full-file reads or greps!
-3. **If `_graph.json` does not exist**:
-   - Fallback to reading the index file: Read `<wiki>/wiki/index.md`. Use the `## All pages` static fallback section if present (non-Obsidian context); otherwise read the full file.
+Read `<wiki>/wiki/index.md`. Use the `## All pages` static fallback section if present (non-Obsidian context); otherwise read the full file.
 
-### 3. Identify candidate pages (Fallback if no `_graph.json` is present)
+### 3. Relationship questions — check the graph index first
 
-If no semantic graph index is available, use a grep strategy based on the question:
+If the question is asking about **page-to-page relationships** rather than page content —
+"what cites X", "what references X", "what's related to Y", "what links to Z", "who cites
+this", "connections between X and Y", "what else was researched alongside X" — check for a graph
+index before falling through to Step 4's grep strategy:
+
+```bash
+test -f "$wiki_path/wiki/_graph.json" && echo "graph exists"
+```
+
+If `_graph.json` exists:
+- Resolve the named page to a `pages{}` key (usually the filename without `.md`; check subfolders
+  if a direct top-level match fails — see `graphify-wiki/SKILL.md` for the exact schema).
+- "What cites/links to/references X" → look up `backlinks[X]`, filter to `"type": "cites"` (and
+  `"related"` if the question is broader than strictly "cites") — that's the reliable answer.
+  Mention `"type": "mentions"` hits only as a caveated aside: incidental body-prose
+  co-occurrence, not a declared relationship.
+- "What does X cite/relate to" → look up `links[X].cites` / `links[X].related` directly.
+- "Connections between X and Y" / "what else was researched alongside X" (co-citation): look up
+  `backlinks[X]`, then look up `links[]` for each citer found — this is "look up the flat map
+  twice," not a new traversal tool.
+- If this fully answers the question, skip to Step 7 (synthesize) — no need for Step 4's grep or
+  Step 5's page reads unless the question also needs page *content*, not just the relationship.
+
+If `_graph.json` doesn't exist, or the question isn't relationship-shaped, continue to Step 4
+unchanged — this step never blocks or errors, it only shortcuts when it clearly applies.
+
+### 5. Identify candidate pages
+
+Use a grep strategy based on the question:
 
 ```bash
 # By keyword in body
@@ -67,17 +89,22 @@ grep -rl "<tag>" "$wiki_path/wiki/" --include="*.md" | grep -v "/_"
 
 Select the top 5 most relevant pages by keyword density + `last-updated` recency.
 
-### 4. Read candidate pages (cap: 15 total)
+### 5. Read candidate pages (cap: 15 total)
 
 Read the selected entity pages. If a page's `related:` or `sources:` fields reference additional pages that seem directly relevant, fan out — **ONE HOP ONLY**. Never recursively expand links.
 
+If `$wiki_path/wiki/_graph.json` exists, find that one hop by looking up
+`links[candidate_slug].cites` / `.related` directly instead of re-opening each candidate page to
+read its frontmatter by eye — same one-hop limit, just a cheaper way to discover it. Fall back to
+reading each page's `related:`/`sources:` frontmatter directly when there's no index.
+
 If more than 15 pages seem necessary: stop and tell the user "This query spans the full wiki (~N pages). I'll answer from the top 15 by relevance — let me know if you need a broader sweep."
 
-### 5. Check digests for deeper evidence
+### 6. Check digests for deeper evidence
 
 If the question needs more than entity-page depth (e.g. "what's the evidence for X", "where does that number come from"), also read the relevant digest(s) from `wiki/digests/`. Limit to 5 digests max per query.
 
-### 6. Synthesize answer
+### 7. Synthesize answer
 
 Write the answer directly — do not dispatch a subagent for query. This skill runs in the main session context for speed.
 
@@ -89,13 +116,13 @@ Format rules:
 - For gap questions: lead with the gap, then evidence.
 - Keep to 200–400 words unless the question is complex. Dense is better than comprehensive.
 
-### 7. Offer to file back
+### 8. Offer to file back
 
 After answering, offer: "File this as a new wiki page? (y/n — I'll suggest a slug and type.)"
 
 If yes: propose `type: synthesis`, slug like `query-<topic>-<date>`, save to `wiki/digests/`.
 
-### 8. Offer to research further
+### 9. Offer to research further
 
 If the answer required caveats like "I couldn't find data on X in the wiki" or "this was last updated N months ago", offer: "Research this further? I can dispatch a web research session and ingest the findings."
 

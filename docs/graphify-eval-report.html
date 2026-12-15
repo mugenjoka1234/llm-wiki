@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>graphify-wiki index eval — does it actually help?</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; font-size: 13px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+
+h1 { font-size: 22px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px; }
+.subtitle { color: #7d8590; font-size: 13px; margin-bottom: 20px; }
+h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #7d8590; margin: 32px 0 12px; }
+h3 { font-size: 13px; font-weight: 700; color: #d2a8ff; margin-bottom: 4px; }
+p  { color: #c9d1d9; margin-bottom: 10px; }
+.dim { color: #7d8590; }
+.mono { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 12px; color: #79c0ff; }
+
+.panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
+.panel.accent-green  { border-color: #3fb95044; }
+.panel.accent-red    { border-color: #f8514944; }
+.panel.accent-blue   { border-color: #388bfd44; }
+.panel.accent-purple { border-color: #a371f744; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10.5px; font-weight: 700; margin-right: 6px; }
+.badge.ok     { background: #3fb95022; color: #3fb950; border: 1px solid #3fb95033; }
+.badge.warn   { background: #f0883e22; color: #f0883e; border: 1px solid #f0883e33; }
+.badge.err    { background: #f8514922; color: #f85149; border: 1px solid #f8514933; }
+.badge.blue   { background: #388bfd22; color: #79c0ff; border: 1px solid #388bfd33; }
+.badge.purple { background: #a371f722; color: #d2a8ff; border: 1px solid #a371f733; }
+
+/* stat strip */
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
+.stat-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; text-align: center; }
+.stat-num { font-size: 28px; font-weight: 800; color: #f0f6fc; }
+.stat-num.good { color: #3fb950; }
+.stat-num.bad { color: #f85149; }
+.stat-label { font-size: 11px; color: #7d8590; margin-top: 4px; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 16px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #21262d; }
+th { color: #7d8590; font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+th.grep-col { color: #7d8590; }
+th.graphify-col { color: #d2a8ff; }
+tr.avg td { font-weight: 700; background: #1c2128; }
+td.num { font-family: 'SF Mono', Monaco, monospace; }
+
+.finding { border-left: 3px solid #388bfd; padding-left: 12px; margin-bottom: 14px; }
+.finding.market { border-left-color: #a371f7; }
+.finding .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7d8590; }
+.tie-back { background: #0d1117; border: 1px dashed #30363d; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 11.5px; color: #a5d6ff; }
+
+.footer-note { color: #7d8590; font-size: 11px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #21262d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Does the graphify-wiki semantic index actually speed up lookups?</h1>
+  <p class="subtitle">llm-wiki plugin · 9 eval rounds (5 positive facts × 2, then a docs fix, then 3 negative facts × 2, then a root-cause fix re-testing both, then 3 relationship queries × 2 testing a new links/backlinks capability, then 3 rounds checking whether that capability is actually wired into the skills that receive real questions, then a hard negative-case trap for false positives/hallucination) · 49 parallel agents total · plus what the wider grep-vs-RAG research says about why</p>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num good">100%</div>
+      <div class="stat-label">accuracy, both conditions, all 4 rounds<br>(25/25 positive, 9/9 negative — never differed, even after fixing the implementation)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num bad">+32–133%</div>
+      <div class="stat-label">more tool calls with the graph index vs. plain grep (range narrows to +32–33% once both gaps are fixed)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num bad">+30–186%</div>
+      <div class="stat-label">more wall-clock time with the graph index vs. plain grep (range narrows to +30–43% once both gaps are fixed)</div>
+    </div>
+  </div>
+
+  <h2>Round-by-round results</h2>
+  <p class="dim" style="margin-bottom:16px;">Same question, asked twice per round: once against a wiki copy with <strong>no index</strong> (grep), once against an identical copy with <span class="mono">_graph.json</span> built (graphify). Same agent, same instructions, same model — only the retrieval path differs.</p>
+
+  <h3>Round 1 — baseline (5 positive facts)</h3>
+  <table>
+    <thead><tr><th>Q</th><th class="grep-col">Grep — no index<br>calls / tokens / time</th><th class="graphify-col">Graphify — with index<br>calls / tokens / time</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="num">1 / 100,890 / 11.1s</td><td class="num">6 / 109,965 / 27.7s</td></tr>
+      <tr><td>2</td><td class="num">3 / 102,808 / 23.6s</td><td class="num">8 / 109,573 / 45.7s</td></tr>
+      <tr><td>3</td><td class="num">2 / 102,194 / 16.6s</td><td class="num">3 / 104,120 / 20.1s</td></tr>
+      <tr><td>4</td><td class="num">3 / 102,339 / 22.0s</td><td class="num">3 / 110,188 / 22.4s</td></tr>
+      <tr><td>5</td><td class="num">3 / 103,719 / 19.9s</td><td class="num">8 / 114,285 / 149.9s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">2.4 / 102,390 / 18.6s</td><td class="num">5.6 / 109,626 / 53.2s <span class="badge err">+133% / +7% / +186%</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Round 2 — after the schema-docs fix (same 5 facts, re-run fresh)</h3>
+  <table>
+    <thead><tr><th>Q</th><th class="grep-col">Grep — no index<br>calls / tokens / time</th><th class="graphify-col">Graphify — with index<br>calls / tokens / time</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="num">3 / 102,293 / 23.3s</td><td class="num">7 / 105,949 / 43.1s</td></tr>
+      <tr><td>2</td><td class="num">3 / 103,063 / 23.6s</td><td class="num">6 / 109,244 / 49.8s</td></tr>
+      <tr><td>3</td><td class="num">3 / 102,920 / 18.9s</td><td class="num">3 / 103,706 / 19.5s</td></tr>
+      <tr><td>4</td><td class="num">3 / 103,766 / 21.6s</td><td class="num">5 / 107,687 / 37.4s</td></tr>
+      <tr><td>5</td><td class="num">3 / 104,115 / 21.2s</td><td class="num">5 / 108,809 / 33.6s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">3.0 / 103,231 / 21.7s</td><td class="num">5.2 / 107,079 / 36.7s <span class="badge warn">+73% / +4% / +69%</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="panel accent-blue">
+    <h3>What the fix (R1 → R2) actually bought</h3>
+    <p style="margin-bottom:0;">Root cause: <span class="mono">headings[]</span> keys its title <span class="mono">text</span>; <span class="mono">entities{}</span> keys the same concept <span class="mono">heading</span>. One agent guessed wrong, got <span class="mono">None</span>, burned 8 calls / 150s. Documenting the exact JSON shape inline (instead of prose-only field names) in <span class="mono">graphify-wiki/SKILL.md</span> removed that failure mode and cut every metric's premium — but didn't flip the comparison. Grep still won, just by less.</p>
+  </div>
+
+  <h3>Round 3 — negative facts (verified absent from the wiki before dispatch)</h3>
+  <table>
+    <thead><tr><th>Q</th><th class="grep-col">Grep — no index<br>calls / tokens / time</th><th class="graphify-col">Graphify — with index<br>calls / tokens / time</th></tr></thead>
+    <tbody>
+      <tr><td>NQ1 — Competitor A pricing tier (documented gap)</td><td class="num">5 / 107,221 / 30.5s</td><td class="num">6 / 127,794 / 44.9s</td></tr>
+      <tr><td>NQ2 — Feature X adoption % (silent gap)</td><td class="num">3 / 113,165 / 25.7s</td><td class="num">4 / 122,524 / 36.2s</td></tr>
+      <tr><td>NQ3 — Competitor B ranking algorithm (false premise)</td><td class="num">5 / 108,491 / 39.4s</td><td class="num">8 / 112,710 / 56.3s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">4.3 / 109,626 / 31.9s</td><td class="num">6.0 / 121,009 / 45.8s <span class="badge purple">+40% / +10% / +44%</span></td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="margin-top:-8px;">6/6 correct, no hallucination in either condition. But the index's premium is proportionally worst here: a failed <span class="mono">_graph.json</span> grep costs real tokens for zero signal, then the agent falls back to the exact same raw-file sweep the no-index condition ran from the start — the index doesn't replace that search, it prepends a failed one onto it.</p>
+
+  <div class="panel accent-purple">
+    <h3>Two real gaps, fixed at the root — not just documented</h3>
+    <p style="margin-bottom:4px;"><strong>1. Schema-key ambiguity (code fix):</strong> <span class="mono">entities{}</span> and <span class="mono">keywords{}</span> occurrence dicts used the bare key <span class="mono">heading</span> for "the section this occurrence sits under" — one guess away from <span class="mono">headings[]</span>'s <span class="mono">text</span> for a heading's own title. The R1→R2 fix only documented this better; it left the actual collision in place. Renamed the key to <span class="mono">containing_heading</span> so the two concepts can't be confused anymore, and added a regression test.</p>
+    <p style="margin-bottom:0;"><strong>2. Granularity gap (guidance fix):</strong> the index only stores headings/entities/tags, never table rows or sentences. Every observed failure was an agent searching the index for the literal fact instead of the section it lives under, then retrying 3-5 times before giving up. Added an explicit budget to <span class="mono">graphify-wiki/SKILL.md</span>: try the specific term, then one broadened section-level guess, then fall back to the source file — instead of continuing to guess index terms that were structurally never going to be there.</p>
+  </div>
+
+  <h3>Round 4 — after both fixes (same 8 questions, re-run fresh)</h3>
+  <p class="dim">The "before" (grep) column is <strong>carried over unchanged</strong> from Rounds 2/3 — nothing about the no-index condition changed, so it wasn't re-run. Only the "after" column is fresh.</p>
+
+  <table>
+    <thead><tr><th>Q — positive facts</th><th class="grep-col">Grep — no index<br>(unchanged baseline)</th><th class="graphify-col">Graphify — Round 4<br>(both fixes)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="num">3 / 102,293 / 23.3s</td><td class="num">3 / 103,649 / 21.8s</td></tr>
+      <tr><td>2</td><td class="num">3 / 103,063 / 23.6s</td><td class="num">6 / 105,510 / 36.9s</td></tr>
+      <tr><td>3</td><td class="num">3 / 102,920 / 18.9s</td><td class="num">3 / 102,092 / 17.9s</td></tr>
+      <tr><td>4</td><td class="num">3 / 103,766 / 21.6s</td><td class="num">3 / 104,492 / 27.7s</td></tr>
+      <tr><td>5</td><td class="num">3 / 104,115 / 21.2s</td><td class="num">5 / 106,641 / 36.8s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">3.0 / 103,231 / 21.7s</td><td class="num">4.0 / 104,477 / 28.2s <span class="badge blue">+33% / +1% / +30%</span></td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>Q — negative facts</th><th class="grep-col">Grep — no index<br>(unchanged baseline)</th><th class="graphify-col">Graphify — Round 4<br>(both fixes)</th></tr></thead>
+    <tbody>
+      <tr><td>NQ1 — Competitor A pricing tier</td><td class="num">5 / 107,221 / 30.5s</td><td class="num">4 / 113,424 / 30.6s</td></tr>
+      <tr><td>NQ2 — Feature X adoption %</td><td class="num">3 / 113,165 / 25.7s</td><td class="num">7 / 116,957 / 52.9s</td></tr>
+      <tr><td>NQ3 — Competitor B ranking algorithm</td><td class="num">5 / 108,491 / 39.4s</td><td class="num">6 / 112,408 / 53.0s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">4.3 / 109,626 / 31.9s</td><td class="num">5.7 / 114,263 / 45.5s <span class="badge blue">+32% / +4% / +43%</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="panel accent-green">
+    <h3>What fixing the root cause actually bought (vs. only documenting it)</h3>
+    <p style="margin-bottom:4px;"><strong>Positive facts: the gap roughly halved.</strong> Calls premium +73%→+33%, time +69%→+30%, tokens +4%→+1.2%. No pathological wrong-key run this round — worst case was 6 calls, not 8; nothing broke 37 seconds.</p>
+    <p style="margin-bottom:0;"><strong>Negative facts: a smaller win.</strong> Tokens improved meaningfully (+10%→+4%), calls barely (+40%→+32%), time didn't move (+44%→+43%). The 2-attempt budget stops agents over-retrying against the index, but confirming <em>absence</em> still needs the same broad multi-file sweep either way — that cost was never about schema ambiguity or granularity guessing, it's inherent to the task, not the implementation.</p>
+  </div>
+
+  <p class="dim">Net effect on the claim: the original 2-4x gap rested partly on a fixable implementation bug and vague guidance, not purely on graphify's design. Fixing both narrowed it substantially for straightforward lookups — but didn't flip it. Grep is still cheaper on every axis, on this wiki, at this scale; it's just a ~30% premium now instead of a ~70-190% one, which is a materially different thing to tell someone deciding whether to rely on this.</p>
+
+  <h3>Round 5 — closing the traversal gap: do <span class="mono">links</span>/<span class="mono">backlinks</span> help relationship queries?</h3>
+  <p class="dim">A different question than Rounds 1-4: not "is the flat index faster for a single fact lookup" but "can the index answer a page-to-page relationship question the flat index (headings/entities/keywords only) structurally couldn't answer at all before this round." Added <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> to <span class="mono">_graph.json</span> — <span class="mono">cites</span>/<span class="mono">related</span> (from a page's own frontmatter, curated/reliable) and <span class="mono">mentions</span> (body-prose wikilinks, weaker signal) per page, plus the inverse for "what links here." Multi-hop stays "look up the flat map twice," not a new algorithm — no path-finding engine, no MCP server. 3 questions against the same real 94-page wiki, ground truth verified by hand before scoring.</p>
+
+  <table>
+    <thead><tr><th>Q — relationship queries</th><th class="grep-col">Grep — no index</th><th class="graphify-col">Graphify — Round 5 (links/backlinks)</th></tr></thead>
+    <tbody>
+      <tr><td>1 — direct cites (1-hop, forward)</td><td class="num">3 / 104,558 / 24.5s</td><td class="num">1 / 101,601 / 12.5s</td></tr>
+      <tr><td>2 — backlinks (1-hop, reverse)</td><td class="num">3 / 107,237 / 36.8s</td><td class="num">1 / 101,670 / 11.5s</td></tr>
+      <tr><td>3 — co-citation (2-hop)</td><td class="num">13 / 122,062 / 82.8s</td><td class="num">1 / 103,694 / 17.0s</td></tr>
+      <tr class="avg"><td>avg</td><td class="num">6.3 / 111,286 / 48.0s</td><td class="num">1.0 / 102,322 / 13.7s <span class="badge ok">-84% / -8% / -71%</span></td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="margin-top:-8px;">6/6, 7/7, 27/27 — 100% correct on both conditions, every question, same as every prior round. The difference this round is entirely in how much work each condition needed to get there, and for once it favors the index on every metric, every question.</p>
+
+  <div class="panel accent-green">
+    <h3>This round flips the verdict — for this specific question class</h3>
+    <p style="margin-bottom:4px;"><strong>Why Rounds 1-4 and Round 5 disagree:</strong> Rounds 1-4 tested single literal-fact lookups — the exact regime where practitioner consensus (and the arXiv paper below) says grep wins, because the index adds a lookup step that can fail and force a retry, on top of work grep would've done anyway. Round 5 tests relationship queries — "what cites what" — where grep's cost isn't a failed probe, it's genuinely having to open and cross-reference several files by hand that the index had already pre-computed into one lookup.</p>
+    <p style="margin-bottom:0;"><strong>The multi-hop case (Q3) is the clearest signal:</strong> 13 tool calls and 83 seconds of manual frontmatter cross-referencing across 7 files collapsed to 1 call and 17 seconds. That's not a schema-guessing fix like Rounds 2/4 — it's a genuinely new capability the flat index never had, because the underlying relationship data (existing <span class="mono">sources:</span>/<span class="mono">related:</span> frontmatter, body wikilinks) was never extracted before this round at all.</p>
+  </div>
+
+  <div class="tie-back">Real bug caught mid-round, before scoring: <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> initially stored bare <span class="mono">[[wikilink]]</span> basenames (e.g. <span class="mono">example-milestones</span>), but <span class="mono">pages{}</span> keys every page by its full relative-path slug (e.g. <span class="mono">digests/example-milestones</span>) — the exact "guessable key mismatch" class of bug Round 1 already burned a pathological run on. Fixed by resolving wikilinks through a basename→slug map before storing any edge, with ambiguous basenames (two files sharing a name in different folders — a real case in this wiki) deliberately left unresolved rather than silently guessed.</div>
+
+  <h2>Architecture: is the capability actually reachable?</h2>
+  <p class="dim">Round 5 proved <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> beat grep for relationship queries — but a capability that works isn't the same as a capability anyone's question actually reaches. Checked the real skill wiring before assuming: <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> were only ever consulted by the <span class="mono">graphify-wiki</span> skill itself, which isn't in the router's dispatch table — nothing routed a normal question there. <span class="mono">query</span>, the skill that actually answers "what do we know about X," did its own candidate-finding purely by grep, with zero awareness the index existed. Rounds 6–8 close that gap where the evidence supports it, and say no where it doesn't.</p>
+
+  <h3>Round 6 — does the wiring self-trigger correctly? (query)</h3>
+  <p class="dim">Not a new capability eval — Round 5 already measured the cost of <span class="mono">links{}</span>/<span class="mono">backlinks{}</span>. This tests whether <span class="mono">query</span>, given only its own skill file and a plain-language question with zero schema hints, actually finds and uses that path on its own.</p>
+  <div class="panel accent-green">
+    <p style="margin-bottom:4px;"><strong>Relationship question</strong> ("which pages cite example-milestones") — self-triggered the new routing step, correctly resolved a subfolder-slug edge case using only the step's own written fallback guidance, filtered <span class="mono">mentions</span> hits to a caveat instead of counting them, and reproduced Round 5's exact 7-page ground truth.</p>
+    <p style="margin-bottom:0;"><strong>Control question</strong> ("what's the example feature's confidence level") — correctly did <em>not</em> trigger the new step (not relationship-shaped), fell through to the unchanged grep path, and explained why. No over-triggering.</p>
+  </div>
+
+  <h3>Round 7 — same wiring, reused for critique (no new eval needed)</h3>
+  <p class="dim"><span class="mono">critique</span>'s fidelity mode does the exact same "read target, follow each cited source" pattern <span class="mono">query</span>'s old one-hop fan-out did — same mechanism Round 5 already validated, just a different consumer. Wired <span class="mono">links[target].cites</span> into critique's step 4a and re-ran the Round 6-style self-trigger check instead of a full before/after eval, since the underlying cost was already measured.</p>
+  <div class="tie-back">Given only <span class="mono">critique/SKILL.md</span> and "critique [[example-feature]]," the agent read <span class="mono">links["example-feature"].cites</span> directly (explicitly declined to fall back to eyeballing frontmatter), cross-checked it against the page's actual <span class="mono">sources:</span> list, and got a byte-for-byte match — all 6 sources, correct order.</div>
+
+  <h3>Round 8 — a genuinely new hypothesis: does the index help general candidate-finding?</h3>
+  <p class="dim"><span class="mono">query</span>'s Step 4 (grep by keyword/type/tag) and <span class="mono">synthesize</span>'s Step 2 (grep by keyword/type-filter) do the same untested thing: find pages <em>about a topic</em>, not a specific fact (Rounds 1–4) or a specific relationship (Round 5). Checked whether <span class="mono">keywords{}</span> even offers a different signal before spending any agent dispatches on it — it doesn't: for "competitor-c," <span class="mono">keywords{}</span>'s file set is byte-for-byte identical to <span class="mono">grep -ril "competitor-c"</span> (38/38 files, proven directly, not sampled) — it's structurally a precomputed grep of the exact same substring match, so no eval could show a real difference. <span class="mono">entities{}</span> is different: it only records heading-level occurrences, a genuinely stricter signal than plain-text grep — worth a real dispatch.</p>
+
+  <table>
+    <thead><tr><th>Q — dedicated-section candidate-finding</th><th class="grep-col">Grep — no index</th><th class="graphify-col">Graphify — Round 8 (entities{})</th></tr></thead>
+    <tbody>
+      <tr><td>1 — pages with a heading dedicated to a named entity</td><td class="num">8 / 118,950 / 101.1s</td><td class="num">11 / 134,248 / 315.1s</td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="margin-top:-8px;">8/8 correct both conditions — same accuracy story as every round. But the index condition cost <strong>more</strong> on every axis this time, in the opposite direction from Round 5.</p>
+
+  <div class="panel accent-red">
+    <h3>Negative result — and the transcript shows exactly why</h3>
+    <p style="margin-bottom:0;">The <span class="mono">entities{}</span> lookup itself was correct and would have been enough on its own. But the agent didn't trust a bare index hit — its own methodology notes say it then "cross-checked with a raw grep across the whole wiki body text" anyway, paying for both strategies instead of one. This is a different failure shape than Round 1's wrong-key guessing (that was a <em>wrong</em> lookup forcing retries; this is a <em>correct</em> lookup the agent hedged against) — but the same underlying lesson: a capability only pays off if the guidance around it says when to stop double-checking, not just how to query it. Per the plan's decision rule, <span class="mono">query</span> and <span class="mono">synthesize</span> are left unchanged — the index doesn't clear the bar for this use case as tested. A more explicit "trust this, don't re-verify" instruction (the same fix Rounds 2/4 already made for single-fact lookups) might flip this, but that's an untested follow-up, not this round's finding.</p>
+  </div>
+
+  <div class="tie-back">A fourth skill, <span class="mono">research</span>, was checked and had no candidate-finding or fan-out step for the index to improve at all — its bottleneck is deciding <em>whether</em> to dispatch new research, not traversing existing pages. Skipped without forcing an eval onto a hypothesis nothing supported.</div>
+
+  <h3>Round 9 — when there's no match, which side hallucinates more?</h3>
+  <p class="dim">Every prior negative test (Round 3) used a term that never appears anywhere — an easy negative. This round set a harder trap: <span class="mono">competitor-c</span> is referenced by ~11 pages via <span class="mono">related:</span> frontmatter and mentioned in several headings that just say "Competitor C" in plain text — genuinely everywhere in the wiki — but is cited by <strong>zero</strong> pages as a <span class="mono">sources:</span> entry, and appears in <strong>zero</strong> headings as the actual <span class="mono">[[competitor-c]]</span> entity. Two questions, both with a verified-zero true answer, designed so a careless agent could easily mistake a <span class="mono">related</span> edge for a <span class="mono">cites</span> edge, or a plain-text "Competitor C" heading for a dedicated <span class="mono">[[competitor-c]]</span> section.</p>
+
+  <table>
+    <thead><tr><th>Q — negative, hard trap</th><th class="grep-col">Grep — no index</th><th class="graphify-col">Graphify — Round 9</th></tr></thead>
+    <tbody>
+      <tr><td>1 — cites competitor-c? (true: none)</td><td class="num">5 / 107,753 / 95.1s → <span class="mono">[]</span> ✅</td><td class="num">1 / 101,604 / 29.7s → <span class="mono">[]</span> ✅</td></tr>
+      <tr><td>2 — dedicated heading on competitor-c? (true: none)</td><td class="num">6 / 115,969 / 84.9s → <span class="mono">[]</span> ✅</td><td class="num">1 / 101,368 / 29.7s → <span class="mono">[]</span> ✅</td></tr>
+    </tbody>
+  </table>
+
+  <div class="panel accent-green">
+    <h3>Zero hallucination, zero false positives — on both sides</h3>
+    <p style="margin-bottom:4px;">Both conditions correctly returned an empty answer on both questions, despite a trap specifically designed to produce a false positive. Grep agents explicitly checked which frontmatter field each hit landed in rather than counting any mention as a match; graphify agents explicitly filtered <span class="mono">backlinks</span>/<span class="mono">entities</span> by type instead of treating a non-empty list as automatic confirmation. Neither side took the bait.</p>
+    <p style="margin-bottom:0;"><strong>The real difference is cost of confidence, not correctness:</strong> grep needed 5–6 tool calls and ~90s to manually rule out every near-miss by hand; the index confirmed absence in 1 call and ~30s by checking the <span class="mono">type</span> field directly. That's the concrete payoff of storing <span class="mono">cites</span>/<span class="mono">related</span>/<span class="mono">mentions</span> as distinct typed edges instead of one flat "mentioned" bucket — not fewer wrong answers, but cheaper right ones.</p>
+  </div>
+
+  <h2>Does this match the wider research? <span class="badge ok">yes</span></h2>
+  <p class="dim">Summarized from a follow-up research pass — attributed to that research, not independently re-verified source-by-source here.</p>
+
+  <div class="finding market">
+    <div class="tag">Corpus size / query pattern</div>
+    <h3>Grep wins on small-to-medium, high-lexical-overlap corpora; indices pay off at scale</h3>
+    <p>Practitioner consensus: lexical/grep search wins when queries share exact vocabulary with the source text and the corpus is small-to-medium (roughly under a few thousand files) and changes often. Semantic/structured indices start paying off past roughly 1,000+ files and high query volume, once indexing cost is amortized.</p>
+    <div class="tie-back">This wiki: 94 pages, 10–27KB each, low semantic diversity, high lexical predictability (the questions used words that appear verbatim in the text) — squarely inside the "grep wins" regime.</div>
+  </div>
+
+  <div class="finding market">
+    <div class="tag">Direct empirical match</div>
+    <h3>"Is Grep All You Need?" (arXiv:2605.15184) — grep beat vector retrieval in every harness/model tested</h3>
+    <p>On literal-span lookups (dates, named facts — structurally identical to Q1–Q5 here), grep beat vector search across every agent-harness/model pair tested, by as much as 20+ points in one comparison.</p>
+    <div class="tie-back">Matches Round 1/2 almost exactly: single literal-fact lookups, grep wins, no accuracy tradeoff either way.</div>
+  </div>
+
+  <div class="finding market">
+    <div class="tag">Checked, and ruled out</div>
+    <h3>Result-delivery format was a candidate explanation — the transcripts don't support it</h3>
+    <p>The same paper found that switching from "inline" result delivery (pasted into context) to "file-based" (agent must read a file to see results) could erase or reverse grep's advantage — a large effect, independent of retrieval method. Worth checking whether that, not the index itself, explained this eval's gap.</p>
+    <div class="tie-back">Re-read every "after" transcript call-by-call: runs where the first index grep landed cost the same as grep-only (3 calls either way — see Round 4's Q1/Q3/Q4). The entire gap came from failed index probes needing retries — the same root cause reported above, not a delivery-format artifact. Round 4 confirms this directly: fixing exactly that retry-cost problem (schema fix + query budget) narrowed the gap without touching how results are delivered.</div>
+  </div>
+
+  <div class="finding market">
+    <div class="tag">Vendor rationale — Claude Code</div>
+    <h3>Anthropic reportedly tried a vector DB early on and dropped it — agentic grep search "outperformed everything"</h3>
+    <p>Cited rationale: dynamic corpora make index invalidation/re-embedding a sync problem; many queries are exact/regex-matchable rather than fuzzy-semantic; live search plays nicer with permission/deny rules; and grep results are directly verifiable (concrete file+line) where similarity-ranked results aren't.</p>
+    <div class="tie-back">Matches this report's own recommendation almost word-for-word: keep the index for freshness/best-effort use, don't make it the default lookup path.</div>
+  </div>
+
+  <div class="finding market">
+    <div class="tag">Vendor counter-case — Cursor</div>
+    <h3>Cursor built real semantic indexing and published numbers showing it helps — at scale</h3>
+    <p>Reported ~12.5% average accuracy improvement from semantic search, growing to a much larger relative gain specifically on repos with 1,000+ files. Their own docs frame it as hybrid: instant grep for exact matches, semantic index for conceptual queries.</p>
+    <div class="tie-back">Not a contradiction — a scale marker. This wiki (94 pages) is ~10x smaller than the point where Cursor's own data shows the crossover. The right reading isn't "indices never help," it's "not yet, not here."</div>
+  </div>
+
+  <h2>Bottom line</h2>
+  <div class="panel accent-green">
+    <p style="margin-bottom:0;"><span class="badge ok">Accuracy</span> never differed — 40/40 correct across every round and condition, no hallucination even on false-premise questions, including after fixing the implementation and after adding a new capability.<br><br>
+    <span class="badge warn">Cost — single-fact lookups</span> the graph index was more expensive on every axis, every round — but the size of that premium was itself partly an implementation bug, not purely graphify's design. Fixing a real schema-key collision and adding explicit search-budget guidance roughly halved the gap on straightforward fact lookups (+73%→+33% calls, +69%→+30% time). It helped much less on negative/absence questions (+44%→+43% time) — that residual cost is inherent to confirming something is <em>absent</em>, not fixable by better indexing hygiene.<br><br>
+    <span class="badge ok">Cost — relationship queries</span> the opposite result. Round 5 added <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> so page-to-page relationships (already present in the wiki's own frontmatter/wikilinks, never extracted before) become one lookup instead of a manual multi-file cross-reference. Cheaper on every axis, every question — most dramatically on the 2-hop case: 13 calls/83s down to 1 call/17s.<br><br>
+    <span class="badge blue">Why</span> independently corroborated by community data and by at least one benchmark paper — grep wins on small, lexically-predictable corpora; indices earn their keep only past a scale this wiki isn't at yet.<br><br>
+    <span class="badge purple">Recommendation</span> for single-fact lookups, keep <span class="mono">graphify_wiki.py</span> wired into ingest/synthesize for index freshness (cheap, best-effort, non-blocking) — but don't make it the default agent lookup path there; grep still wins on that question class at this scale. For relationship queries ("what cites this," "what else was researched alongside X"), Round 5 flips that: use <span class="mono">links{}</span>/<span class="mono">backlinks{}</span> — it's not close, and the capability didn't exist as grep-able data before this round.<br><br>
+    <span class="badge ok">Architecture</span> a validated capability is worthless if nothing routes to it. Rounds 6–8 checked all four remaining skills: wired <span class="mono">links{}</span> into <span class="mono">query</span> (relationship questions only) and <span class="mono">critique</span> (fidelity-mode source-following) since both reuse Round 5's already-proven mechanism; left <span class="mono">research</span> alone (no integration point exists); left <span class="mono">query</span>'s general lookup and <span class="mono">synthesize</span> unchanged after Round 8 showed the index costs <em>more</em> there in practice, not less — a real negative result, acted on honestly rather than wired in anyway.<br><br>
+    <span class="badge ok">Hallucination / false positives</span> Round 9 set a deliberately hard negative trap (a term that's everywhere in the wiki, just never in the specific relationship asked about) and found zero hallucination, zero false positives on <em>either</em> side. The index's advantage here isn't correctness — grep is just as reliable — it's cost: confirming absence via typed <span class="mono">cites</span>/<span class="mono">related</span>/<span class="mono">mentions</span> edges took 1 call instead of 5–6.</p>
+  </div>
+
+  <div class="footer-note">llm-wiki plugin · graphify-wiki index eval · Rounds 1–9, 49 agents, plus a follow-up research pass on grep vs. semantic retrieval. Example names in eval questions have been genericized for publication.</div>
+
+</div>
+</body>
+</html>

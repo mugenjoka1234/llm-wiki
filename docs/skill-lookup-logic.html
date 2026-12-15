@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How each llm-wiki skill looks things up</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; font-size: 13px; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+
+h1 { font-size: 22px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px; }
+.subtitle { color: #7d8590; font-size: 13px; margin-bottom: 20px; }
+h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #7d8590; margin: 32px 0 12px; }
+h3 { font-size: 15px; font-weight: 700; color: #d2a8ff; margin-bottom: 4px; }
+p  { color: #c9d1d9; margin-bottom: 10px; }
+.dim { color: #7d8590; }
+.mono { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 12px; color: #79c0ff; }
+
+.panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 18px 20px; margin-bottom: 20px; }
+.panel.accent-teal { border-color: #39c5cf44; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10.5px; font-weight: 700; margin-right: 6px; }
+.badge.ok     { background: #3fb95022; color: #3fb950; border: 1px solid #3fb95033; }
+.badge.warn   { background: #f0883e22; color: #f0883e; border: 1px solid #f0883e33; }
+.badge.blue   { background: #388bfd22; color: #79c0ff; border: 1px solid #388bfd33; }
+.badge.purple { background: #a371f722; color: #d2a8ff; border: 1px solid #a371f733; }
+
+/* flowchart */
+.flow { display: flex; flex-direction: column; align-items: stretch; margin: 16px 0; }
+.fbox { border-radius: 6px; padding: 9px 14px; margin: 0 auto 4px; font-size: 12.5px; text-align: center; max-width: 620px; width: 100%; }
+.fbox.step     { background: #1c2128; border: 1px solid #30363d; color: #c9d1d9; }
+.fbox.decision { background: #2d2410; border: 1px solid #f0883e55; color: #f0883e; font-weight: 600; }
+.fbox.data     { background: #23163a; border: 1px solid #a371f755; color: #d2a8ff; }
+.fbox.win      { background: #0d2818; border: 1px solid #3fb95055; color: #3fb950; }
+.fbox.stay     { background: #161b22; border: 1px solid #7d859055; color: #a5d6ff; }
+.arrow { text-align: center; color: #484f58; font-size: 13px; margin: 2px auto; }
+.branch-row { display: flex; gap: 16px; justify-content: center; margin: 4px auto 4px; max-width: 640px; }
+.branch-col { flex: 1; display: flex; flex-direction: column; align-items: stretch; }
+.branch-label { text-align: center; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #7d8590; margin-bottom: 4px; }
+
+.tie-back { background: #0d1117; border: 1px dashed #30363d; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 11.5px; color: #a5d6ff; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 16px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #21262d; }
+th { color: #7d8590; font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.footer-note { color: #7d8590; font-size: 11px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #21262d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>How each llm-wiki skill looks things up</h1>
+  <p class="subtitle">The concrete decision logic each skill runs today — not eval results, the actual current implementation, cross-referenced against the round that grounds each branch. Full round-by-round numbers: <a class="mono" href="graphify-eval-report.html">graphify-eval-report.html</a>.</p>
+
+  <div class="panel accent-teal">
+    <h3>The spine: one decision table, three question shapes</h3>
+    <p>Every skill below branches on the same underlying question, established across 9 eval rounds and now documented directly in <span class="mono">graphify-wiki/SKILL.md</span>: what shape is this lookup?</p>
+    <table>
+      <thead><tr><th>Question shape</th><th>Use</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Relationship / connection<br><span class="dim">"what cites X", "what's related to Y"</span></td><td><span class="mono">links{}</span> / <span class="mono">backlinks{}</span>, type-filtered</td><td>Rounds 5, 9 — decisive win, zero hallucination even on hard negatives</td></tr>
+        <tr><td>Single literal fact<br><span class="dim">a number, date, specific claim</span></td><td>Read the source page directly</td><td>Rounds 1-4 — grep wins even after 2 real bug fixes; index never stores this granularity</td></tr>
+        <tr><td>General topic candidate-finding<br><span class="dim">"which pages are about X"</span></td><td>grep by keyword/type/tag</td><td>Round 8 — negative; <span class="mono">keywords{}</span> proven identical to grep, <span class="mono">entities{}</span> cost more from agent hedging</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>query — the skill most questions actually reach</h2>
+  <div class="panel">
+    <div class="flow">
+      <div class="fbox step">Resolve target wiki</div>
+      <div class="arrow">↓</div>
+      <div class="fbox step">Read <span class="mono">index.md</span> for orientation</div>
+      <div class="arrow">↓</div>
+      <div class="fbox decision">Relationship-shaped? ("what cites X", "what's related to Y")</div>
+      <div class="arrow">↓</div>
+      <div class="branch-row">
+        <div class="branch-col">
+          <div class="branch-label">yes, and _graph.json exists</div>
+          <div class="fbox data">backlinks{} / links{}, filtered to type: cites / related</div>
+          <div class="arrow">↓</div>
+          <div class="fbox win">answer — skip grep entirely</div>
+        </div>
+        <div class="branch-col">
+          <div class="branch-label">no, or no index present</div>
+          <div class="fbox stay">grep by keyword / type / tag</div>
+          <div class="arrow">↓</div>
+          <div class="fbox stay">read candidates; one-hop fan-out via links{} if present, else frontmatter</div>
+          <div class="arrow">↓</div>
+          <div class="fbox stay">digests if deeper evidence needed</div>
+        </div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="fbox step">Synthesize answer with [[wikilink]] citations</div>
+    </div>
+    <div class="tie-back">The relationship branch didn't exist before Round 5 (no data to look up) or reach real questions before Round 6 (nothing routed there — <span class="mono">graphify-wiki</span> isn't in the router's dispatch table). Added directly to <span class="mono">query/SKILL.md</span> step 3; self-triggering verified in Round 6 with zero schema hints given to the test agent.</div>
+  </div>
+
+  <h2>critique — reuses the same mechanism for a different job</h2>
+  <div class="panel">
+    <div class="flow">
+      <div class="fbox step">Resolve wiki, read target page + its sources: field</div>
+      <div class="arrow">↓</div>
+      <div class="fbox decision">Has ≥1 source?</div>
+      <div class="arrow">↓</div>
+      <div class="branch-row">
+        <div class="branch-col">
+          <div class="branch-label">yes — fidelity mode</div>
+          <div class="fbox data">links[target].cites if _graph.json exists, else read frontmatter by eye</div>
+          <div class="arrow">↓</div>
+          <div class="fbox win">read each cited source's digest → dispatch wiki-critic (fidelity)</div>
+        </div>
+        <div class="branch-col">
+          <div class="branch-label">no — challenge mode</div>
+          <div class="fbox stay">confirm with user (page has nothing to audit against)</div>
+          <div class="arrow">↓</div>
+          <div class="fbox stay">dispatch wiki-critic (challenge, web search — no graph involved)</div>
+        </div>
+      </div>
+    </div>
+    <div class="tie-back">Fidelity mode's "read target + follow each cited source" is the exact same pattern query's one-hop fan-out uses — same mechanism Round 5 already proved, just a second consumer. No new eval needed; Round 7 verified the wiring self-triggers correctly.</div>
+  </div>
+
+  <h2>synthesize — deliberately left grep-only</h2>
+  <div class="panel">
+    <div class="flow">
+      <div class="fbox step">Resolve wiki</div>
+      <div class="arrow">↓</div>
+      <div class="fbox stay">Gather candidates: grep by keyword, or all pages of a type: filter</div>
+      <div class="arrow">↓</div>
+      <div class="fbox step">Dispatch wiki-synthesizer agent → validate output → save digest</div>
+    </div>
+    <div class="tie-back">Round 8 tested exactly this candidate-finding shape and found a negative result: keywords{} is provably identical to grep's own output, and entities{} — though a genuinely stricter signal — cost more in practice (11 calls/315s vs. 8/101s) because the agent double-checked the index against a live grep instead of trusting it. Left unchanged rather than wire in a capability the eval didn't support.</div>
+  </div>
+
+  <h2>research — no wiki-internal lookup at all</h2>
+  <div class="panel">
+    <div class="flow">
+      <div class="fbox decision">§Agent Catalog already has a ✓ for this topic?</div>
+      <div class="arrow">↓</div>
+      <div class="fbox stay">confirm scope with user → plan (web search) → fetch sources deterministically (no LLM) → dispatch wiki-researcher → save + offer ingest</div>
+    </div>
+    <div class="tie-back">Checked during the architecture retrospective and correctly left alone: research's bottleneck is deciding whether to dispatch new research, not traversing existing pages — there's no candidate-finding or fan-out step here for the graph index to improve. No eval was forced onto a hypothesis nothing supported.</div>
+  </div>
+
+  <h2>graphify-wiki — the index itself</h2>
+  <div class="panel">
+    <div class="flow">
+      <div class="fbox step">Scan every page: frontmatter (sources:/related:) + headings + body wikilinks</div>
+      <div class="arrow">↓</div>
+      <div class="fbox step">Resolve bare [[wikilink]] basenames to full pages{} slugs (ambiguous basenames left unresolved, not guessed)</div>
+      <div class="arrow">↓</div>
+      <div class="fbox data">Write _graph.json: pages, headings, entities, keywords, links, backlinks</div>
+    </div>
+    <p class="dim" style="margin-top:8px;">Deployed retroactively into the real registered wikis as of this review — previously only existed in the eval sandbox, so the branches above had nothing real to read from until now.</p>
+  </div>
+
+  <div class="footer-note">llm-wiki plugin · lookup-logic explainer · companion to <span class="mono">graphify-eval-report.html</span> (Rounds 1-9, 49 agents).</div>
+
+</div>
+</body>
+</html>

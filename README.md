@@ -19,6 +19,30 @@ llm-wiki is that process, packaged as a Claude Code plugin, in two halves:
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[Raw sources<br/>articles, docs, notes] -->|ingest: PII gate,<br/>digest, entity updates| B[(Your wiki<br/>markdown + git)]
+    B -->|query / brief<br/>with citations| C[You + agent team]
+    C -->|decisions, dissent,<br/>session close-out| B
+    B -.->|browse the graph| D[Obsidian<br/>optional]
+```
+
+Knowledge compounds in files you own instead of evaporating between chat sessions. A decision page — the unit the whole system is built around — looks like this (illustrative example, filled in from the bundled decision template; not a real decision):
+
+> **2026-05-06 — Kill feature X**
+>
+> **Bottom line:** We are removing feature X in Q3. Usage never recovered after the redesign, and keeping it blocks the simpler onboarding flow.
+>
+> **Options considered:** Keep and invest (rejected: two quarters of fixes didn't move activation) · Freeze as-is (rejected: support cost stays, confusion stays) · Remove (chosen).
+>
+> **Positions:** **PM:** removal is overdue. **Eng lead:** fine with removal if we keep the export path for one release.
+>
+> **Revisit when:** a competitor ships the same capability *and* customers start asking for it by name. `[hypothesis]` — churn impact is expected to be negligible; check 30 days after removal.
+
+Every claim carries a trust grade (`[verified]` / `[hypothesis]` / `[REFUTED]`), every page carries its sources, and a deterministic lint checks the structure — so an agent (or a new teammate) can tell what is known, what is guessed, and what would change the answer.
+
 ## Install
 
 ```bash
@@ -27,6 +51,8 @@ claude plugin install llm-wiki@llm-wiki
 ```
 
 Or from inside a Claude Code session: `/plugin` → browse marketplaces → `llm-wiki`.
+
+**What you'll have in 10 minutes:** a scaffolded wiki in a folder you own — entity templates for decisions, competitors, experiments, and more; a lint that checks structure and gates PII; and skills that can ingest a source, answer questions from the wiki with citations, and close out a working session into minutes and decisions. Obsidian is optional (see below); plain markdown and git are enough to start.
 
 After editing a local checkout of the plugin: `/reload-plugins` in-session.
 
@@ -96,17 +122,19 @@ A `SessionEnd` hook records an activity breadcrumb for the current wiki; the nex
 
 ```
 llm-wiki/
-├── plugin/              ← The reusable Claude Code plugin (install this)
-└── drafts/              ← Working notes from the design phase
+├── plugin/              ← The reusable plugin (install this)
+├── docs/                ← Explainers and eval reports
+├── evals/               ← Eval suite for the skills
+└── signals/             ← This repo's own release notes, generated with ship-to-signal
 ```
 
 Each wiki you create with `/llm-wiki:wiki-init` is its own standalone directory with its own git history and its own Obsidian vault — separate from this outer repo, which only contains the plugin. Your factory home (personas + teams) lives in yet another directory outside this repo entirely.
 
 ---
 
-## Set up Obsidian for a wiki
+## Set up Obsidian for a wiki (optional)
 
-Obsidian is the visual reader — it renders the Dataview tables in `wiki/index.md` and shows the wikilink graph.
+You don't need Obsidian to use llm-wiki — the wiki is plain markdown in git, and every skill works without it. Obsidian is the visual reader — it renders the Dataview tables in `wiki/index.md` and shows the wikilink graph.
 
 ### Install
 
@@ -225,7 +253,7 @@ To open a second wiki in Obsidian: **Manage vaults** (icon in bottom-left corner
 
 ## Status
 
-Personal-use testing phase. This plugin was built for one person's workflow and is being shared as-is. Feedback, issues, and PRs are welcome, but expect rough edges.
+Early, and used daily by its author. It started as one person's workflow and is shared because the pattern generalizes; expect some rough edges outside that workflow. Feedback, issues, and PRs are welcome — [open an issue](https://github.com/mugenjoka1234/llm-wiki/issues) with what you tried and what happened, and it will shape what gets fixed first.
 
 ## Tests
 

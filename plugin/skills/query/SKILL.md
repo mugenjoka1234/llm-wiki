@@ -8,7 +8,7 @@ description: Answer a question using the wiki's pre-synthesized knowledge. Reads
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Default posture
@@ -38,7 +38,7 @@ fi
 
 Parse JSON. If `source: none`, respond: "No wiki found here. Research first with 'research X' or set up a wiki with 'create a new wiki'." Do NOT auto-scaffold for query — a query implies the wiki already exists.
 
-**Multi-wiki queries:** To query across multiple wikis, invoke this skill once per wiki with `--wiki <path>`, then synthesize the combined answers. Example: `/llm-wiki:query --wiki ~/pm-hub/reporting-roadmap/wiki "what do we know about Square's reporting?"` queries specifically the reporting wiki regardless of cwd.
+**Multi-wiki queries:** To query across multiple wikis, invoke this skill once per wiki with `--wiki <path>`, then synthesize the combined answers. Example: `/context-wiki:query --wiki ~/pm-hub/reporting-roadmap/wiki "what do we know about Square's reporting?"` queries specifically the reporting wiki regardless of cwd.
 
 ### 2. Read index for orientation
 
@@ -131,11 +131,11 @@ If the answer required caveats like "I couldn't find data on X in the wiki" or "
 | User says | Route to |
 |---|---|
 | "what do we know about X" | This skill (query) |
-| "research X" | `/llm-wiki:research` |
-| "analyze this file" | `/llm-wiki:analyze` |
-| "is the wiki up to date?" | `/llm-wiki:wiki-lint` |
-| "summarize all competitors" | This skill OR `/llm-wiki:synthesize` if user wants a persistent digest |
-| "critique [[page]]" | `/llm-wiki:critique` |
+| "research X" | `/context-wiki:research` |
+| "analyze this file" | `/context-wiki:analyze` |
+| "is the wiki up to date?" | `/context-wiki:wiki-lint` |
+| "summarize all competitors" | This skill OR `/context-wiki:synthesize` if user wants a persistent digest |
+| "critique [[page]]" | `/context-wiki:critique` |
 
 ## Error handling
 

@@ -410,7 +410,7 @@ class TestSweepScan(unittest.TestCase):
 
 
 class TestBreadcrumb(unittest.TestCase):
-    """record_breadcrumb: SessionEnd's write side. Wiki resolution mirrors
+    """record_breadcrumb: the breadcrumb write side. Wiki resolution mirrors
     resolve_wiki's own cwd-then-registry logic (is_wiki(cwd) first); the
     breadcrumbs file lives alongside registry.txt in the same
     CLAUDE_PLUGIN_DATA-derived data dir, which is what makes this trivial to
@@ -468,7 +468,7 @@ class TestBreadcrumb(unittest.TestCase):
     def test_unrelated_cwd_not_resolved_via_registry(self):
         # The user's real state: exactly one registered wiki. A cwd with NO
         # path relationship to it must never be attributed to that wiki —
-        # hooks in unrelated projects must produce zero noise.
+        # checks in unrelated projects must produce zero noise.
         self._register(self.wiki)
         unrelated = self.tmp / "unrelated-project"
         unrelated.mkdir()
@@ -509,7 +509,7 @@ class TestBreadcrumb(unittest.TestCase):
 
 
 class TestSessionCheck(unittest.TestCase):
-    """session_check: SessionStart's read side. Compares the newest
+    """session_check: the session-check read side. Compares the newest
     breadcrumb date for this wiki against the newest wiki/sessions/*.md
     page date (filename-prefix parsed); breadcrumb newer -> unclosed."""
 

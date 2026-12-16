@@ -31,18 +31,18 @@ Usage:
       directory. Never writes anything.
 
   session_ops.py breadcrumb --cwd C --session-id S --date D
-      SessionEnd hook write side. Resolves the wiki for `C`; if none
+      Breadcrumb write side (for a user-wired SessionEnd hook). Resolves the wiki for `C`; if none
       resolves, a silent no-op (JSON `{"recorded": false, "reason": "no
       wiki"}`, no stdout from the CLI). Otherwise appends one JSON line to
       `<registry-data-dir>/session-breadcrumbs.jsonl`. Exit 0 always
       (exit 2 only when `C` is not a usable directory).
 
   session_ops.py session-check --cwd C
-      SessionStart hook read side. Resolves the wiki for `C`; if none
+      Session-check read side (for a user-wired SessionStart hook). Resolves the wiki for `C`; if none
       resolves, silent no-op (no stdout). Otherwise compares the newest
       recorded breadcrumb for that wiki against the newest
       `wiki/sessions/*.md` page date; if the breadcrumb is newer, prints
-      one human-readable warning line to stdout (which SessionStart
+      one human-readable warning line to stdout (which a SessionStart hook
       injects as context) telling the user to run `/session-close`. Exit 0
       always (exit 2 only when `C` is not a usable directory).
 """
@@ -367,7 +367,7 @@ def _breadcrumbs_path(reg_path: str | None) -> Path | None:
 
 
 def record_breadcrumb(cwd: Path, session_id: str, date: str) -> dict:
-    """SessionEnd hook write side: append one activity breadcrumb for the
+    """Breadcrumb write side (for a user-wired SessionEnd hook): append one activity breadcrumb for the
     wiki resolved from `cwd`.
 
     No wiki resolves for `cwd` -> no-op, {"recorded": False, "reason": "no
@@ -456,7 +456,7 @@ def _newest_session_page_date(wiki: Path) -> str | None:
 
 
 def session_check(cwd: Path) -> dict:
-    """SessionStart hook read side: is there unclosed session work for the
+    """Session-check read side (for a user-wired SessionStart hook): is there unclosed session work for the
     wiki resolved from `cwd`?
 
     No wiki resolves -> {"status": "no-wiki"}, silent by contract (CLI
@@ -527,12 +527,12 @@ def _cmd_sweep_scan(wiki_root_str: str) -> int:
 
 def _cmd_breadcrumb(cwd_str: str, session_id: str, date: str) -> int:
     """Crash containment: hooks must never break sessions. On ANY failure,
-    print NOTHING to stdout (SessionEnd/SessionStart stdout can enter
+    print NOTHING to stdout (hook stdout can enter
     session context), one short line to stderr, exit 0. Exit 2 only for an
     unusable --cwd."""
     cwd = Path(cwd_str)
     if not cwd.is_dir():
-        print(f"llm-wiki hook: cwd not found: {cwd}", file=sys.stderr)
+        print(f"context-wiki hook: cwd not found: {cwd}", file=sys.stderr)
         return 2
     try:
         result = record_breadcrumb(cwd, session_id, date)
@@ -540,7 +540,7 @@ def _cmd_breadcrumb(cwd_str: str, session_id: str, date: str) -> int:
             return 0  # non-wiki projects must produce zero noise
         print(json.dumps(result))
     except Exception as exc:  # noqa: BLE001 — a hook must never crash a session
-        print(f"llm-wiki hook: {exc}", file=sys.stderr)
+        print(f"context-wiki hook: {exc}", file=sys.stderr)
     return 0
 
 
@@ -549,7 +549,7 @@ def _cmd_session_check(cwd_str: str) -> int:
     one stderr line and exit 0, never stdout noise, never a crash."""
     cwd = Path(cwd_str)
     if not cwd.is_dir():
-        print(f"llm-wiki hook: cwd not found: {cwd}", file=sys.stderr)
+        print(f"context-wiki hook: cwd not found: {cwd}", file=sys.stderr)
         return 2
     try:
         result = session_check(cwd)
@@ -560,7 +560,7 @@ def _cmd_session_check(cwd_str: str) -> int:
         last_activity = result.get("last_activity")
         last_close = result.get("last_close") or "none"
         message = (
-            f"llm-wiki: unclosed session work detected in {wiki} "
+            f"context-wiki: unclosed session work detected in {wiki} "
             f"(last activity {last_activity}, last session page {last_close}) "
             f"— run /session-close to catch the wiki up."
         )
@@ -572,7 +572,7 @@ def _cmd_session_check(cwd_str: str) -> int:
             message += f" {stray_count} stray file(s) awaiting sweep."
         print(message)
     except Exception as exc:  # noqa: BLE001 — a hook must never crash a session
-        print(f"llm-wiki hook: {exc}", file=sys.stderr)
+        print(f"context-wiki hook: {exc}", file=sys.stderr)
     return 0
 
 
@@ -610,14 +610,14 @@ def main(argv: list[str] | None = None) -> int:
 
     breadcrumb_p = subparsers.add_parser(
         "breadcrumb",
-        help="SessionEnd hook write side: record one activity breadcrumb for the resolved wiki.")
+        help="Breadcrumb write side (for a user-wired SessionEnd hook): record one activity breadcrumb for the resolved wiki.")
     breadcrumb_p.add_argument("--cwd", required=True, help="Project working directory (from the hook's stdin JSON).")
     breadcrumb_p.add_argument("--session-id", required=True, help="Session ID (from the hook's stdin JSON).")
     breadcrumb_p.add_argument("--date", required=True, help="Session date (YYYY-MM-DD).")
 
     session_check_p = subparsers.add_parser(
         "session-check",
-        help="SessionStart hook read side: warn if the resolved wiki has unclosed session work.")
+        help="Session-check read side (for a user-wired SessionStart hook): warn if the resolved wiki has unclosed session work.")
     session_check_p.add_argument("--cwd", required=True, help="Project working directory (from the hook's stdin JSON).")
 
     args = parser.parse_args(argv)

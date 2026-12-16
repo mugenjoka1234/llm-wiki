@@ -12,7 +12,7 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -53,7 +53,7 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
        --agent synthesizer --wiki "$wiki_path" --pages "$pages_list")
    ```
 
-5. Dispatch `wiki-synthesizer` via Agent tool with `subagent_type: llm-wiki:wiki-synthesizer`. For the opus override, pass the note in the user message alongside the prompt. Do NOT fall back to general-purpose.
+5. Dispatch `wiki-synthesizer` via Agent tool with `subagent_type: context-wiki:wiki-synthesizer`. For the opus override, pass the note in the user message alongside the prompt. Do NOT fall back to general-purpose.
 
 6. Validate output (`--agent synthesizer`). Requires `[[wikilink]]` citations (exit 1 if none).
 
@@ -91,7 +91,7 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
     python3 "$wiki_path/scripts/graphify_wiki.py" --wiki-root "$wiki_path" 2>&1
     ```
     A new or updated synthesis page needs its headings/entities/keywords/links reflected in
-    `_graph.json` for `/llm-wiki:graphify-wiki` lookups to stay accurate. Skip silently if
+    `_graph.json` for `/context-wiki:graphify-wiki` lookups to stay accurate. Skip silently if
     `$wiki_path/scripts/graphify_wiki.py` doesn't exist — not every wiki has this script yet.
 
 9. Report:

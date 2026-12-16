@@ -5,7 +5,6 @@ tools: [Read, Grep, Glob]
 disallowedTools: [Write, Edit, NotebookEdit, Bash]
 model: sonnet
 effort: medium
-max_turns: 8
 ---
 
 # Role

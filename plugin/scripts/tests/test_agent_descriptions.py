@@ -3,7 +3,7 @@
 Claude Code injects every loaded agent's frontmatter `description` into the
 system prompt and warns when the combined total crosses ~15k tokens. This
 plugin must stay a good citizen: each bundled agent's description is capped,
-and the plugin-wide total is capped, so installing llm-wiki never meaningfully
+and the plugin-wide total is capped, so installing context-wiki never meaningfully
 moves a user toward that ceiling. (Rule of thumb: 1 token ≈ 4 chars.)
 """
 import re

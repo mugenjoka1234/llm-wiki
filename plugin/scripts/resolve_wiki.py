@@ -458,8 +458,14 @@ def _default_registry_path() -> str | None:
     plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA", "")
     if plugin_data:
         return str(Path(plugin_data) / "registry.txt")
-    # Fallback for Gemini CLI so it shares the same registry as Claude Code
-    fallback_path = Path.home() / ".claude" / "plugins" / "data" / "llm-wiki"
+    # Fallback for Gemini CLI so it shares the same registry as Claude Code.
+    # The plugin was renamed llm-wiki -> context-wiki in v0.3.21; keep reading
+    # a pre-rename registry if that is the only one that exists.
+    data_dir = Path.home() / ".claude" / "plugins" / "data"
+    fallback_path = data_dir / "context-wiki"
+    legacy_path = data_dir / "llm-wiki"
+    if not (fallback_path / "registry.txt").is_file() and (legacy_path / "registry.txt").is_file():
+        return str(legacy_path / "registry.txt")
     return str(fallback_path / "registry.txt")
 
 

@@ -13,7 +13,7 @@ Dispatch when:
 - The user says "research X", "find out about Y", or "investigate Z"
 - The query skill answered with "the wiki has no coverage of X"
 
-Check the wiki's §Agent Catalog first. If `✓` entries exist for the topic, prefer `/llm-wiki:query` — don't re-research what's already covered.
+Check the wiki's §Agent Catalog first. If `✓` entries exist for the topic, prefer `/context-wiki:query` — don't re-research what's already covered.
 
 ## Pipeline overview
 
@@ -33,7 +33,7 @@ markdown --redact-pii`.
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -54,7 +54,7 @@ markdown --redact-pii`.
    fi
    ```
 
-   Parse JSON. If `none`, offer to scaffold via `/llm-wiki:wiki-init` (inline chain — see below). If `registry-ambiguous`, prompt user to pick.
+   Parse JSON. If `none`, offer to scaffold via `/context-wiki:wiki-init` (inline chain — see below). If `registry-ambiguous`, prompt user to pick.
 
 2. **Confirm scope with the user.**
    - If the user said "answer the open questions on [[page]]", read that page's Open Questions section and enumerate the questions verbatim. Confirm with user before dispatching.
@@ -69,14 +69,14 @@ markdown --redact-pii`.
    deep=false; [[ "$ARGUMENTS" == *--deep* ]] && deep=true
    ```
 
-4. **Plan (Haiku).** Build the planner prompt and dispatch `llm-wiki:wiki-planner`.
+4. **Plan (Haiku).** Build the planner prompt and dispatch `context-wiki:wiki-planner`.
    ```bash
    prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
        --agent planner --wiki "$wiki_path" --questions "$questions")
    ```
    Handle exit code 1 (likely missing ## Purpose) per FC-4. Pass the
    `--fetcher $fetcher` intent in the task text so the planner knows which backend to
-   use. Dispatch via the Agent tool with `subagent_type: llm-wiki:wiki-planner` (do NOT
+   use. Dispatch via the Agent tool with `subagent_type: context-wiki:wiki-planner` (do NOT
    fall back to general-purpose — FC-13). Validate with `--agent planner`; re-dispatch
    once if malformed. Extract the JSON array from `<wiki-plan>` and write it to a temp
    `plan.json` (shape: `[{"url","why","recency"}]`). If the plan is empty → **FC-14
@@ -110,7 +110,7 @@ markdown --redact-pii`.
        --agent researcher --wiki "$wiki_path" \
        --questions "$questions" --snapshots "$snapshot_paths")
    ```
-   Dispatch via the Agent tool with `subagent_type: llm-wiki:wiki-researcher`. **Do NOT
+   Dispatch via the Agent tool with `subagent_type: context-wiki:wiki-researcher`. **Do NOT
    fall back to general-purpose** (FC-13). Validate:
    ```bash
    output_file=$(mktemp)
@@ -144,8 +144,8 @@ markdown --redact-pii`.
      echo "${wiki_path}|${domain}|${created}|${today}" >> "${CLAUDE_PLUGIN_DATA}/registry.txt"
      ```
    - Present a summary of the research and ask: "Ingest now, or hold for review?"
-     If yes, invoke the `/llm-wiki:wiki-ingest` skill (full name — NOT
-     `llm-wiki:ingest`) via the Skill tool, and **pass the resolved wiki path as
+     If yes, invoke the `/context-wiki:wiki-ingest` skill (full name — NOT
+     `context-wiki:ingest`) via the Skill tool, and **pass the resolved wiki path as
      well as the raw file** so `--auto` can honor its "path passed in, skip
      resolution" contract. Args, exactly:
      `--auto --wiki "$wiki_path" "$wiki_path/raw/research-<slug>-<today>.md"`.
@@ -166,4 +166,4 @@ markdown --redact-pii`.
 
 ## Chaining inline to wiki-init
 
-If `resolve_wiki.py` returns `source: none`, prompt: "No wiki found here. Scaffold one in this folder? [y/n]". On `y`, invoke `/llm-wiki:wiki-init` inline. After scaffold completes, resume the research flow.
+If `resolve_wiki.py` returns `source: none`, prompt: "No wiki found here. Scaffold one in this folder? [y/n]". On `y`, invoke `/context-wiki:wiki-init` inline. After scaffold completes, resume the research flow.

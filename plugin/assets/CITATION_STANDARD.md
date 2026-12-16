@@ -1,6 +1,6 @@
 # Citation Standard
 
-The canonical claim-tag taxonomy for llm-wiki content and factory personas.
+The canonical claim-tag taxonomy for context-wiki content and factory personas.
 `lint.py`'s numeric-claim gate and `team_ops.py`'s persona validator both
 enforce this taxonomy mechanically; this file documents the semantics.
 

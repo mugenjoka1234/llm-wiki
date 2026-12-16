@@ -5,7 +5,6 @@ tools: [Read, Grep]
 disallowedTools: [Write, Edit, NotebookEdit, Bash, WebSearch, WebFetch]
 model: sonnet
 effort: high
-max_turns: 20
 ---
 
 # Role

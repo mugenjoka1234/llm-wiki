@@ -15,7 +15,7 @@ Two modes:
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 1 — Resolve the factory home
@@ -155,8 +155,8 @@ for a yes:
 > me to ingest them into the wiki? `/wiki-ingest` runs the PII gate and files
 > each one — nothing outside `wiki/` is ever modified.
 
-Never auto-ingest. On yes, invoke `/llm-wiki:wiki-ingest` (via the Skill tool,
-full name — NOT `llm-wiki:ingest`), passing the scaffolded wiki root and the
+Never auto-ingest. On yes, invoke `/context-wiki:wiki-ingest` (via the Skill tool,
+full name — NOT `context-wiki:ingest`), passing the scaffolded wiki root and the
 file list: args `--auto --wiki "<wiki-root>" <file1> <file2> …`. The `--wiki`
 value is required — without it wiki-ingest resolves from the project-root cwd
 and can file into the wrong registered wiki; `--auto` batches the set without

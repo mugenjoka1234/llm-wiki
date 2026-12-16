@@ -17,27 +17,22 @@ detection) lives in `scripts/session_ops.py`; this skill is the judgment
 layer on top of it — deriving the session ID, drafting page content, and
 deciding what gets written where.
 
-A SessionEnd hook records an activity breadcrumb for this wiki on every
-session, and the next SessionStart warns the user if that breadcrumb is
-newer than the newest `wiki/sessions/*.md` page — re-running `/session-close`
-writes a session page dated today, which clears the warning on the session
-after that.
-
-**Hook internals.** The two hooks (`plugin/hooks/hooks.json`, dispatched via
-`plugin/hooks/run-hook.sh`) call `session_ops.py breadcrumb --cwd [--session-id
---date]` (SessionEnd) and `session_ops.py session-check --cwd` (SessionStart).
-Both take `--cwd`, not `--wiki-root` — this is deliberate, not an
-inconsistency: the hooks fire on every session in every working directory
-(most of which aren't wikis at all) and resolve the wiki from `cwd`
-internally, silently no-op-ing when there isn't one. `sweep-scan` in Step 1
+This plugin ships no automatic unclosed-session detector: run
+`/session-close` yourself at the end of a working session. (The underlying
+machinery still exists — `session_ops.py breadcrumb --cwd` records an
+activity breadcrumb and `session_ops.py session-check --cwd` warns if that
+breadcrumb is newer than the newest `wiki/sessions/*.md` page — so users
+who want the automatic nudge can wire those two subcommands into their own
+SessionEnd/SessionStart hooks. Both take `--cwd`, not `--wiki-root`,
+because a hook fires in every working directory and must resolve the wiki
+from `cwd`, silently no-op-ing when there isn't one. `sweep-scan` in Step 1
 below takes `--wiki-root` instead because it's invoked by this skill only
-after the wiki is already resolved — it targets a known wiki directly rather
-than discovering one from a working directory.
+after the wiki is already resolved.)
 
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 0 — Resolve & session ID
@@ -110,7 +105,7 @@ session:
 
 - **For each stray** (a `.md` file sitting outside `wiki/`, `raw/`, and
   `docs_path`): offer the user routing:
-  - **Ingest it into the wiki** — invoke `/llm-wiki:wiki-ingest` via the Skill
+  - **Ingest it into the wiki** — invoke `/context-wiki:wiki-ingest` via the Skill
     tool with `--wiki "<wiki-root>" "<stray-path>"`; the `--wiki` value is
     required so it files into THIS session's wiki rather than a cwd-resolved
     one (the same contract research / factory-init / staff use), or

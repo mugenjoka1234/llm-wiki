@@ -1,6 +1,6 @@
 {
-  "name": "llm-wiki",
-  "version": "0.3.20",
+  "name": "context-wiki",
+  "version": "0.3.21",
   "description": "A persistent markdown wiki plus an AI-factory layer (budgeted persona teams, idempotent session close, human-gated self-improvement) for Claude Code.",
   "author": {
     "name": "Pranay Agrawal",
@@ -8,6 +8,6 @@
   },
   "homepage": "https://pnl-decision-model.vercel.app/",
   "repository": "https://github.com/mugenjoka1234/llm-wiki",
-  "keywords": ["research", "wiki", "knowledge-base", "karpathy", "llm-wiki"],
+  "keywords": ["research", "wiki", "knowledge-base", "karpathy", "context-wiki"],
   "license": "MIT"
 }

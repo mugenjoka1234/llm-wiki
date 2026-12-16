@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for llm-wiki integration tests."""
+"""Shared pytest fixtures for context-wiki integration tests."""
 import os
 import shutil
 import subprocess

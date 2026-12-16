@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Graphify Wiki Indexer — stdlib-only semantic graph compiler for llm-wiki.
+"""Graphify Wiki Indexer — stdlib-only semantic graph compiler for context-wiki.
 
 Compiles a structured, searchable _graph.json mapping entities, headings, and
 keywords to line ranges, so agents can grep the index and read a targeted

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble agent prompts for llm-wiki skills.
+"""Assemble agent prompts for context-wiki skills.
 
 Usage:
   build_agent_prompt.py --agent <name> --wiki <path> [--questions "..."]

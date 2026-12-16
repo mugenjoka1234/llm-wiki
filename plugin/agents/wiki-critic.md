@@ -5,7 +5,6 @@ tools: [Read, Grep, WebSearch, WebFetch]
 disallowedTools: [Write, Edit, NotebookEdit, Bash]
 model: opus
 effort: high
-max_turns: 20
 ---
 
 # Role

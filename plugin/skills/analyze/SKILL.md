@@ -12,7 +12,7 @@ Before analyzing a file, check if the wiki already has an entity page for the su
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -34,10 +34,10 @@ Before analyzing a file, check if the wiki already has an entity page for the su
    # Token-count routing: small docs use Haiku for cost efficiency
    file_tokens=$(( $(wc -c < "$target_file") / 4 ))
    if [ "$file_tokens" -lt 5000 ]; then
-       agent_type="llm-wiki:wiki-analyst-haiku"
+       agent_type="context-wiki:wiki-analyst-haiku"
        echo "Small document (~${file_tokens} tokens) — using Haiku fast-path."
    else
-       agent_type="llm-wiki:wiki-analyst"
+       agent_type="context-wiki:wiki-analyst"
    fi
    ```
 
@@ -51,8 +51,8 @@ Before analyzing a file, check if the wiki already has an entity page for the su
    - **File into the wiki (compounds).** Write the analysis findings to
      `<wiki>/raw/analysis-<slug>-<today>.md` with the Write tool (include a
      `## Sources` section if the analysis cited anything). Append a MANIFEST
-     entry, then invoke `/llm-wiki:wiki-ingest` (via the Skill tool, full name —
-     NOT `llm-wiki:ingest`) with
+     entry, then invoke `/context-wiki:wiki-ingest` (via the Skill tool, full name —
+     NOT `context-wiki:ingest`) with
      `--auto --wiki "$wiki_path" "$wiki_path/raw/analysis-<slug>-<today>.md"`.
      Ingestion writes the digest, appends the catalog, **back-propagates to the
      related entity pages**, and logs it — the same compounding path a research

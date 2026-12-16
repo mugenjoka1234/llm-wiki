@@ -1,10 +1,12 @@
-# llm-wiki
+# context-wiki
 
 **Institutional memory for AI agents — and the agent team that uses it.**
 
+*(Formerly `llm-wiki`; renamed to `context-wiki` in v0.3.21. The repository name is unchanged.)*
+
 Great PMs don't remember everything; they run a process: write decisions down, record who dissented, brief the team before the meeting, review the work. Your codebase has git — but your product knowledge (decisions, research, rejected options, "what would change our mind") usually lives in scattered docs and heads, where neither humans nor AI agents can reliably find it.
 
-llm-wiki is that process, packaged as a Claude Code plugin, in two halves:
+context-wiki is that process, packaged as a Claude Code plugin, in two halves:
 
 - **The wiki (the memory):** a persistent markdown knowledge base — decision pages with lifecycle fields, trust-graded claims (`[verified]` / `[hypothesis]` / `[REFUTED]`), research digests, session logs. Based on the [Karpathy LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): knowledge compounds instead of being re-discovered every session. Every wiki is an **Obsidian vault** — you browse your team's knowledge in a friendly app, no terminal required.
 - **The factory (the organization):** persona teams that read that wiki with budgeted context, sign their own positions (agents are never paraphrased), close out sessions idempotently — minutes, decisions, action items — and propose improvements to their own instructions that only *you* can approve.
@@ -47,10 +49,10 @@ Every claim carries a trust grade (`[verified]` / `[hypothesis]` / `[REFUTED]`),
 
 ```bash
 claude plugin marketplace add mugenjoka1234/llm-wiki
-claude plugin install llm-wiki@llm-wiki
+claude plugin install context-wiki@context-wiki
 ```
 
-Or from inside a Claude Code session: `/plugin` → browse marketplaces → `llm-wiki`.
+Or from inside a Claude Code session: `/plugin` → browse marketplaces → `context-wiki`.
 
 **What you'll have in 10 minutes:** a scaffolded wiki in a folder you own — entity templates for decisions, competitors, experiments, and more; a lint that checks structure and gates PII; and skills that can ingest a source, answer questions from the wiki with citations, and close out a working session into minutes and decisions. Obsidian is optional (see below); plain markdown and git are enough to start.
 
@@ -67,10 +69,10 @@ After editing a local checkout of the plugin: `/reload-plugins` in-session.
 
 ```bash
 # Just want a wiki? Scaffold one in the current directory:
-/llm-wiki:wiki-init
+/context-wiki:wiki-init
 
 # Want the full setup — wiki + a deliverables tree + factory-team registration?
-/llm-wiki:factory-init
+/context-wiki:factory-init
 ```
 
 Three layers, one owner each:
@@ -89,32 +91,32 @@ Three layers, one owner each:
 
 | Skill | What it does |
 |---|---|
-| `/llm-wiki:wiki-init` | Scaffold a new llm-wiki in the current directory |
-| `/llm-wiki:wiki-lint` | Deterministic health check (frontmatter, stale pages, orphans, PII gate); also handles Obsidian setup |
-| `/llm-wiki:research` | Three-stage pipeline — Haiku planner finds URLs, a no-LLM fetcher snapshots them once, Sonnet reader synthesizes with URL citations — then offers to ingest |
-| `/llm-wiki:analyze` | Analyze a local document or wiki page — themes, gaps, risks, implications; routes small docs to Haiku automatically |
-| `/llm-wiki:critique` | Critique a wiki page — fidelity audit against cited sources, or a web challenge when it has none |
-| `/llm-wiki:synthesize` | Cross-page synthesis into a new digest; never modifies existing pages |
-| `/llm-wiki:query` | Answer a question from the wiki's pre-synthesized knowledge, with `[[wikilink]]` citations |
-| `/llm-wiki:overview-refresh` | Rewrite `wiki/overview.md` in place after major ingest sessions, with diff + confirmation |
-| `/llm-wiki:wiki-ingest` | Ingest a raw source file — PII gate, digest, entity-page updates, log append |
-| `/llm-wiki:wiki-forget` | Remove a wiki from the plugin registry (registry only — never deletes files) |
-| `/llm-wiki:wiki` | Single entry point — classifies intent and routes to the right skill above |
-| `/llm-wiki:graphify-wiki` | Build/query the wiki's semantic `_graph.json` index for targeted, line-range reads instead of full-file loads |
+| `/context-wiki:wiki-init` | Scaffold a new context wiki in the current directory |
+| `/context-wiki:wiki-lint` | Deterministic health check (frontmatter, stale pages, orphans, PII gate); also handles Obsidian setup |
+| `/context-wiki:research` | Three-stage pipeline — Haiku planner finds URLs, a no-LLM fetcher snapshots them once, Sonnet reader synthesizes with URL citations — then offers to ingest |
+| `/context-wiki:analyze` | Analyze a local document or wiki page — themes, gaps, risks, implications; routes small docs to Haiku automatically |
+| `/context-wiki:critique` | Critique a wiki page — fidelity audit against cited sources, or a web challenge when it has none |
+| `/context-wiki:synthesize` | Cross-page synthesis into a new digest; never modifies existing pages |
+| `/context-wiki:query` | Answer a question from the wiki's pre-synthesized knowledge, with `[[wikilink]]` citations |
+| `/context-wiki:overview-refresh` | Rewrite `wiki/overview.md` in place after major ingest sessions, with diff + confirmation |
+| `/context-wiki:wiki-ingest` | Ingest a raw source file — PII gate, digest, entity-page updates, log append |
+| `/context-wiki:wiki-forget` | Remove a wiki from the plugin registry (registry only — never deletes files) |
+| `/context-wiki:wiki` | Single entry point — classifies intent and routes to the right skill above |
+| `/context-wiki:graphify-wiki` | Build/query the wiki's semantic `_graph.json` index for targeted, line-range reads instead of full-file loads |
 
 ### Factory subsystem (Claude Code only)
 
 | Skill | What it does |
 |---|---|
-| `/llm-wiki:factory-init` | Scaffold or adopt a project — wiki, deliverables tree, factory-home registration, default-team selection |
+| `/context-wiki:factory-init` | Scaffold or adopt a project — wiki, deliverables tree, factory-home registration, default-team selection |
 | `/staff` | Guided team staffing — context-first interview, doctrine-driven slate composition, and layered hiring (base personas to the factory home, client-flavored copies to the project wiki), each validated and diff-gated |
 | `/team` | Spawn a persona team (or a single persona) with budgeted wiki context, honest partial-panel disclosure, and self-authored attribution; also recruits new personas |
 | `/session-close` | Idempotent session wrap-up — sweep stray files, refresh the session page and overview, jot durable feedback patterns to the factory home, re-lint |
 | `/improve` | Review the factory home's pattern jot and propose persona edits as human-approved diffs, one commit per persona |
 
-## Hooks
+## Session close
 
-A `SessionEnd` hook records an activity breadcrumb for the current wiki; the next `SessionStart` warns if that breadcrumb is newer than the wiki's last recorded session page — a nudge to run `/session-close` before the wiki falls behind. It stays silent for non-wiki projects and wikis that are already caught up.
+There is no bundled automatic detector: run `/session-close` yourself at the end of a working session. Users who want an automatic nudge can wire `plugin/scripts/session_ops.py breadcrumb` / `session-check` into their own `SessionEnd`/`SessionStart` hooks.
 
 ---
 
@@ -128,13 +130,13 @@ llm-wiki/
 └── signals/             ← This repo's own release notes, generated with ship-to-signal
 ```
 
-Each wiki you create with `/llm-wiki:wiki-init` is its own standalone directory with its own git history and its own Obsidian vault — separate from this outer repo, which only contains the plugin. Your factory home (personas + teams) lives in yet another directory outside this repo entirely.
+Each wiki you create with `/context-wiki:wiki-init` is its own standalone directory with its own git history and its own Obsidian vault — separate from this outer repo, which only contains the plugin. Your factory home (personas + teams) lives in yet another directory outside this repo entirely.
 
 ---
 
 ## Set up Obsidian for a wiki (optional)
 
-You don't need Obsidian to use llm-wiki — the wiki is plain markdown in git, and every skill works without it. Obsidian is the visual reader — it renders the Dataview tables in `wiki/index.md` and shows the wikilink graph.
+You don't need Obsidian to use context-wiki — the wiki is plain markdown in git, and every skill works without it. Obsidian is the visual reader — it renders the Dataview tables in `wiki/index.md` and shows the wikilink graph.
 
 ### Install
 
@@ -242,7 +244,7 @@ Each wiki lives in its own folder, each is a separate Obsidian vault, each has i
 mkdir ~/wikis/notes
 cd ~/wikis/notes
 claude
-# → /llm-wiki:wiki-init
+# → /context-wiki:wiki-init
 
 # Switch wikis: open Obsidian, use vault switcher (bottom-left) to switch vaults
 ```

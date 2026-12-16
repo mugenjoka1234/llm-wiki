@@ -232,8 +232,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fetcher", default="free", choices=["free", "firecrawl"])
     args = p.parse_args(argv)
     plan = json.loads(Path(args.plan).read_text())
+    # Only the opt-in Firecrawl key is read from the environment; the rest
+    # of the installer's environment is not passed along.
+    env = {}
+    if os.environ.get("FIRECRAWL_API_KEY"):
+        env["FIRECRAWL_API_KEY"] = os.environ["FIRECRAWL_API_KEY"]
     return run(plan, Path(args.snapshots_dir), backend=args.fetcher,
-               env=dict(os.environ), today=date.today().isoformat())
+               env=env, today=date.today().isoformat())
 
 
 if __name__ == "__main__":

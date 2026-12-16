@@ -1,4 +1,4 @@
-# llm-wiki
+# context-wiki
 
 **A persistent wiki, plus an AI-factory layer on top.** A Claude Code plugin that dispatches specialist agents to research, analyze, critique, and synthesize — filing findings into a growing markdown wiki that compounds over time — and, once a factory home is registered, guides a user through staffing a team, spawns budgeted persona teams that read that wiki, close out sessions idempotently, and propose their own instruction edits for human approval.
 
@@ -10,18 +10,18 @@ Twelve wiki skills, invokable from any Claude Code (or Gemini CLI, via the bundl
 
 | Skill | What it does |
 |---|---|
-| `/llm-wiki:research` | Three-stage research: Haiku planner finds URLs → no-LLM fetcher snapshots them once → Sonnet reader synthesizes from disk with URL citations; offer to ingest. `--fetcher free\|firecrawl` (default `free`): choose the fetch backend. Firecrawl needs `FIRECRAWL_API_KEY`; if it fails, the run halts and asks you (no silent fallback) |
-| `/llm-wiki:analyze` | Dispatch analyst on a local doc or wiki page; produce themes/gaps/risks |
-| `/llm-wiki:critique` | Dual-mode: fidelity audit (page has sources) or contrarian challenge (page has none) |
-| `/llm-wiki:synthesize` | Cross-page synthesis → new digest; never modifies existing pages |
-| `/llm-wiki:query` | Answer a question from the wiki's pre-synthesized knowledge, with `[[wikilink]]` citations |
-| `/llm-wiki:overview-refresh` | Rewrite `overview.md` in place after major ingest sessions, with diff + confirmation |
-| `/llm-wiki:wiki-init` | Scaffold a new wiki (asks for domain, purpose, entity types, section names) |
-| `/llm-wiki:wiki-lint` | Run deterministic lint (frontmatter, stale, orphans, PII gate) |
-| `/llm-wiki:wiki-ingest` | Manual ingest fallback; also runs the PII gate |
-| `/llm-wiki:wiki-forget` | Remove a wiki from the plugin registry (registry only — never deletes files) |
-| `/llm-wiki:wiki` | Single entry point that classifies intent and routes to the right skill above |
-| `/llm-wiki:graphify-wiki` | Build/query the wiki's semantic `_graph.json` index for targeted, line-range reads instead of full-file loads |
+| `/context-wiki:research` | Three-stage research: Haiku planner finds URLs → no-LLM fetcher snapshots them once → Sonnet reader synthesizes from disk with URL citations; offer to ingest. `--fetcher free\|firecrawl` (default `free`): choose the fetch backend. Firecrawl needs `FIRECRAWL_API_KEY`; if it fails, the run halts and asks you (no silent fallback) |
+| `/context-wiki:analyze` | Dispatch analyst on a local doc or wiki page; produce themes/gaps/risks |
+| `/context-wiki:critique` | Dual-mode: fidelity audit (page has sources) or contrarian challenge (page has none) |
+| `/context-wiki:synthesize` | Cross-page synthesis → new digest; never modifies existing pages |
+| `/context-wiki:query` | Answer a question from the wiki's pre-synthesized knowledge, with `[[wikilink]]` citations |
+| `/context-wiki:overview-refresh` | Rewrite `overview.md` in place after major ingest sessions, with diff + confirmation |
+| `/context-wiki:wiki-init` | Scaffold a new wiki (asks for domain, purpose, entity types, section names) |
+| `/context-wiki:wiki-lint` | Run deterministic lint (frontmatter, stale, orphans, PII gate) |
+| `/context-wiki:wiki-ingest` | Manual ingest fallback; also runs the PII gate |
+| `/context-wiki:wiki-forget` | Remove a wiki from the plugin registry (registry only — never deletes files) |
+| `/context-wiki:wiki` | Single entry point that classifies intent and routes to the right skill above |
+| `/context-wiki:graphify-wiki` | Build/query the wiki's semantic `_graph.json` index for targeted, line-range reads instead of full-file loads |
 
 Six bundled specialist agents (wiki-planner, wiki-researcher, wiki-analyst, wiki-analyst-haiku, wiki-critic, wiki-synthesizer) — invoked by the skills above via plugin-namespaced subagent dispatch.
 
@@ -29,7 +29,7 @@ Five factory skills sit on top of the wiki skills once a factory home is
 registered — four Claude-only, plus `/staff`, which also runs on the Gemini
 CLI shim (with documented degradation):
 
-### /llm-wiki:factory-init
+### /context-wiki:factory-init
 
 Scaffolds or adopts a project for factory-backed work: the wiki (delegating
 to `wiki-init`), a deliverables tree (`docs_path`), factory-home
@@ -96,11 +96,10 @@ run — it degrades gracefully: everything except the factory-home jot still
 happens, and the session page's Bookkeeping section notes that the jot was
 skipped and why.
 
-An unclosed-session detector runs automatically: a SessionEnd hook records
-an activity breadcrumb for the current wiki, and the next SessionStart
-warns if that breadcrumb is newer than the wiki's last recorded session
-page — a nudge to run `/session-close` before the wiki falls behind. It is
-silent for non-wiki projects and for wikis that are already caught up.
+There is no automatic unclosed-session detector: run `/session-close`
+yourself at the end of a session. If you want the automatic nudge, wire
+`session_ops.py breadcrumb` / `session-check` into your own
+SessionEnd/SessionStart hooks (see the session-close skill).
 
 ### /improve
 
@@ -126,10 +125,10 @@ change how a persona behaves.
 
 ```bash
 claude plugin marketplace add mugenjoka1234/llm-wiki
-claude plugin install llm-wiki@llm-wiki
+claude plugin install context-wiki@context-wiki
 ```
 
-Or from inside a session: `/plugin` → browse marketplaces → `llm-wiki`.
+Or from inside a session: `/plugin` → browse marketplaces → `context-wiki`.
 
 While iterating on the plugin itself, load it locally from a checkout instead:
 
@@ -145,7 +144,7 @@ After any edit to a locally-loaded plugin: `/reload-plugins` in-session.
 cd ~/wherever-you-want-the-wiki
 claude
 # In-session:
-/llm-wiki:research <your topic>
+/context-wiki:research <your topic>
 ```
 
 The plugin detects no wiki, offers to scaffold one in cwd, then continues the research flow. First-time experience is single-command.
@@ -159,7 +158,7 @@ The plugin detects no wiki, offers to scaffold one in cwd, then continues the re
 
 ### Research pipeline (split-stage)
 
-`/llm-wiki:research` runs as three stages, so the expensive model only ever reads — it never fetches:
+`/context-wiki:research` runs as three stages, so the expensive model only ever reads — it never fetches:
 
 ```
 plan (Haiku, wiki-planner)  →  fetch (fetch_sources.py, no LLM)  →  read (Sonnet, wiki-researcher)

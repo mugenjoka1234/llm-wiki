@@ -8,7 +8,7 @@ description: Ingest a raw source file into the wiki — runs the PII gate, produ
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -142,7 +142,7 @@ Read `<wiki>/CLAUDE.md` § Ingest workflow. Execute step-by-step:
 
    Do this for every slug in `related:` without exception. A digest with 3 related entities means 3 entity updates. Never skip back-propagation.
 
-   After completing all entity updates, run `python3 "$wiki_path/scripts/lint.py"` and then compile the graph with `/llm-wiki:graphify-wiki` to verify no warnings remain.
+   After completing all entity updates, run `python3 "$wiki_path/scripts/lint.py"` and then compile the graph with `/context-wiki:graphify-wiki` to verify no warnings remain.
 
 8. **Write `summary:` when creating or updating an entity page.**
 
@@ -247,6 +247,6 @@ sed -i '' -e "s|- \[ \] \`${filename}\` — \(.*\) — pending-ingest|- [x] \`${
 
 - FC-7 (PII gate fail): MANIFEST entry flagged `blocked: pii`, user shown flagged spans, offer pre-scrub workflow.
 - FC-11 (lint.py not available): surface error, halt.
-- FC-12 (MANIFEST missing): if no --auto and no explicit file, respond "No MANIFEST entries yet — run /llm-wiki:research <topic> first."
+- FC-12 (MANIFEST missing): if no --auto and no explicit file, respond "No MANIFEST entries yet — run /context-wiki:research <topic> first."
 - FC-13 (CLAUDE_PLUGIN_ROOT not set): abort.
 - Partial completion: ingest plan file remains; on next invocation offer to resume from plan file.

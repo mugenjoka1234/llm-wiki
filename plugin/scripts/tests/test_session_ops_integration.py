@@ -315,8 +315,8 @@ class TestSweepScanCliShape(unittest.TestCase):
 
 class TestBreadcrumbAndSessionCheckCli(unittest.TestCase):
     """CLI surface for the unclosed-session detector: `breadcrumb`
-    (SessionEnd write) and `session-check` (SessionStart read), the two
-    subcommands the hook wrapper (hooks/run-hook.sh) actually invokes."""
+    (breadcrumb write) and `session-check` (session-check read), the two
+    subcommands a user-wired SessionEnd/SessionStart hook invokes."""
 
     def setUp(self):
         self.td = tempfile.TemporaryDirectory()
@@ -356,7 +356,7 @@ class TestBreadcrumbAndSessionCheckCli(unittest.TestCase):
         result = _run("session-check", "--cwd", str(wiki), env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(
-            result.stdout.startswith("llm-wiki: unclosed session work detected"),
+            result.stdout.startswith("context-wiki: unclosed session work detected"),
             result.stdout)
 
     def test_breadcrumb_crash_contained_when_breadcrumbs_path_is_a_directory(self):
@@ -372,7 +372,7 @@ class TestBreadcrumbAndSessionCheckCli(unittest.TestCase):
             env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
-        self.assertIn("llm-wiki hook:", result.stderr)
+        self.assertIn("context-wiki hook:", result.stderr)
 
     def test_session_check_crash_contained_when_breadcrumbs_unreadable(self):
         # Reviewer repro 2: chmod-000 breadcrumbs file -> the read raises
@@ -389,7 +389,7 @@ class TestBreadcrumbAndSessionCheckCli(unittest.TestCase):
             result = _run("session-check", "--cwd", str(wiki), env=env)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "")
-            self.assertIn("llm-wiki hook:", result.stderr)
+            self.assertIn("context-wiki hook:", result.stderr)
         finally:
             crumbs.chmod(0o644)  # let TemporaryDirectory cleanup succeed
 

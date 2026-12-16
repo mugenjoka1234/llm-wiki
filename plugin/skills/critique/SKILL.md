@@ -8,7 +8,7 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -41,7 +41,7 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
          --agent critic --wiki "$wiki_path" --mode challenge --target "$target")
      ```
 
-5. Dispatch `wiki-critic` agent via Agent tool with `subagent_type: llm-wiki:wiki-critic`. Uses opus model + WebSearch/WebFetch for challenge mode. Do NOT fall back to general-purpose.
+5. Dispatch `wiki-critic` agent via Agent tool with `subagent_type: context-wiki:wiki-critic`. Uses opus model + WebSearch/WebFetch for challenge mode. Do NOT fall back to general-purpose.
 
 6. Validate output (`--agent critic`). Handle 0/1/2 branches.
 
@@ -49,7 +49,7 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
    same as analyze and research.** Ask the user which:
    - **File into the wiki (compounds).** Write the critique findings to
      `<wiki>/raw/critique-<slug>-<today>.md`, append a MANIFEST entry, then invoke
-     `/llm-wiki:wiki-ingest` (via the Skill tool, full name — NOT `llm-wiki:ingest`)
+     `/context-wiki:wiki-ingest` (via the Skill tool, full name — NOT `context-wiki:ingest`)
      with `--auto --wiki "$wiki_path" "$wiki_path/raw/critique-<slug>-<today>.md"`.
      Ingestion writes the digest, **back-propagates to the critiqued page** (so the
      audit is visible on the page it's about), and logs it.

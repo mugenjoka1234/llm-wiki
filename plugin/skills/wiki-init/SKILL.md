@@ -1,6 +1,6 @@
 ---
 name: wiki-init
-description: Scaffold a new llm-wiki in the current directory. For full project setup (wiki + docs_path + factory home) prefer the factory-init skill, which delegates here. Invoke directly when the user says "initialize a wiki", "scaffold a wiki", or on Gemini CLI, where wiki-init is the supported setup path (factory-init surfaces there but is unsupported).
+description: Scaffold a new context wiki in the current directory. For full project setup (wiki + docs_path + factory home) prefer the factory-init skill, which delegates here. Invoke directly when the user says "initialize a wiki", "scaffold a wiki", or on Gemini CLI, where wiki-init is the supported setup path (factory-init surfaces there but is unsupported).
 ---
 
 # wiki-init skill
@@ -12,7 +12,7 @@ Scaffold a new wiki in a `<cwd>/<basename>-wiki/` container with all templates, 
 Verify the plugin is loaded:
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Pre-checks (run BEFORE asking the user any questions)
@@ -87,7 +87,11 @@ section_names_formatted="- **Strengths / Weaknesses** — pros/cons (competitors
 export domain purpose entity_types_formatted section_names_formatted today
 
 for tmpl_basename in CLAUDE.md README.md schema-decisions.md; do
-    src="${CLAUDE_PLUGIN_ROOT}/assets/${tmpl_basename}.template"
+    if [ "$tmpl_basename" = "CLAUDE.md" ]; then
+        src="${CLAUDE_PLUGIN_ROOT}/assets/claude-md-template.md"
+    else
+        src="${CLAUDE_PLUGIN_ROOT}/assets/${tmpl_basename}.template"
+    fi
     # schema-decisions.md goes under docs/
     if [ "$tmpl_basename" = "schema-decisions.md" ]; then
         dst="$wiki_root/docs/$tmpl_basename"
@@ -176,7 +180,7 @@ print('\n'.join(lines))
    ---
    # Log — ${quarter}
 
-   ## [${today} 00:00] scaffold — wiki initialized | touched: [] | ${domain} wiki created via llm-wiki plugin
+   ## [${today} 00:00] scaffold — wiki initialized | touched: [] | ${domain} wiki created via context-wiki plugin
    EOF
    ```
 
@@ -250,7 +254,7 @@ else
 fi
 ```
 
-If installed, ask the user: "Obsidian is installed. Set up the vault automatically? (y/n) — I'll configure settings, install Dataview, and open it for you."
+If installed, ask the user: "Obsidian is installed. Set up the vault automatically? (y/n) — I'll configure settings and open it for you. (Dataview you'll install yourself from Obsidian's Community plugins, so no code is downloaded on your behalf.)"
 
 On yes, run the full setup:
 
@@ -258,18 +262,17 @@ On yes, run the full setup:
 abs_path="$(cd "$wiki_root" && pwd)"
 
 # Step 1: Copy Obsidian settings files
-mkdir -p "$wiki_root/.obsidian/plugins/dataview"
+mkdir -p "$wiki_root/.obsidian"
 cp "${CLAUDE_PLUGIN_ROOT}/assets/obsidian-config/app.json"               "$wiki_root/.obsidian/app.json"
 cp "${CLAUDE_PLUGIN_ROOT}/assets/obsidian-config/community-plugins.json" "$wiki_root/.obsidian/community-plugins.json"
 cp "${CLAUDE_PLUGIN_ROOT}/assets/obsidian-config/core-plugins.json"      "$wiki_root/.obsidian/core-plugins.json"
 cp "${CLAUDE_PLUGIN_ROOT}/assets/obsidian-config/hotkeys.json"           "$wiki_root/.obsidian/hotkeys.json"
 
-# Step 2: Download and install Dataview plugin directly (so it's ready, no install button needed)
-echo "Downloading Dataview plugin..."
-curl -sL "https://github.com/blacksmithgu/obsidian-dataview/releases/latest/download/main.js" \
-     -o "$wiki_root/.obsidian/plugins/dataview/main.js"
-curl -sL "https://github.com/blacksmithgu/obsidian-dataview/releases/latest/download/manifest.json" \
-     -o "$wiki_root/.obsidian/plugins/dataview/manifest.json"
+# Step 2: Dataview is NOT downloaded by this skill. Tell the user to install
+# it themselves via Obsidian Settings -> Community plugins -> Browse ->
+# Dataview, then enable it. The copied community-plugins.json already lists
+# it as enabled, so it activates once installed.
+echo "Note: install the Dataview community plugin in Obsidian (Settings -> Community plugins) to enable the wiki's Dataview queries."
 
 # Step 3: Register the new folder as an Obsidian vault, THEN open it.
 # `obsidian://open?path=` only resolves folders Obsidian already knows about
@@ -326,7 +329,7 @@ If Obsidian is NOT installed, tell the user:
 cd "$wiki_root"
 git init -b main
 git add .
-git commit -m "scaffold: $domain wiki (via llm-wiki plugin)"
+git commit -m "scaffold: $domain wiki (via context-wiki plugin)"
 cd ..
 ```
 
@@ -373,7 +376,7 @@ If called with `--parent <parent-path>` flag:
 the final report itself). When wiki-init was invoked directly, tell the user:
 
 - Wiki created at `<abs-path>`
-- Next steps: `cd <basename>-wiki` then start using `/llm-wiki:research <topic>`, `/llm-wiki:analyze <file>`, etc.
+- Next steps: `cd <basename>-wiki` then start using `/context-wiki:research <topic>`, `/context-wiki:analyze <file>`, etc.
 
 ## Error handling
 

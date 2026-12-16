@@ -8,7 +8,7 @@ description: Rewrite wiki/overview.md in place after major ingest sessions. Read
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -17,10 +17,10 @@ description: Rewrite wiki/overview.md in place after major ingest sessions. Read
    ```bash
    resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)")
    ```
-   Parse JSON. If source is `none` → "No wiki found here. Run `/llm-wiki:wiki-init` first." — STOP. If `registry-ambiguous` → present options and ask user to pick.
+   Parse JSON. If source is `none` → "No wiki found here. Run `/context-wiki:wiki-init` first." — STOP. If `registry-ambiguous` → present options and ask user to pick.
 
 2. **Read current overview.md:**
-   - Check that `$wiki_path/wiki/overview.md` exists. If not → "No overview.md in wiki/. Run `/llm-wiki:wiki-init` to scaffold one." — STOP.
+   - Check that `$wiki_path/wiki/overview.md` exists. If not → "No overview.md in wiki/. Run `/context-wiki:wiki-init` to scaffold one." — STOP.
    - Read the file and extract the `as-of:` date from its YAML frontmatter. This is the default `--since` value.
    - If the user passed `--since YYYY-MM-DD`, use that date instead of the frontmatter value.
 
@@ -94,8 +94,8 @@ description: Rewrite wiki/overview.md in place after major ingest sessions. Read
 
 ## Error handling
 
-- No wiki found: "No wiki found here. Run `/llm-wiki:wiki-init` first."
-- overview.md missing: "No overview.md in wiki/. Run `/llm-wiki:wiki-init` to scaffold one."
+- No wiki found: "No wiki found here. Run `/context-wiki:wiki-init` first."
+- overview.md missing: "No overview.md in wiki/. Run `/context-wiki:wiki-init` to scaffold one."
 - Log file missing for current quarter: treat as empty log — "No log entries since [date]. Nothing to refresh."
 - Lint fails after write: surface errors. The write already happened — do not attempt rollback, flag for manual fix.
 - FC-13 (CLAUDE_PLUGIN_ROOT not set): abort with remediation message from preflight.

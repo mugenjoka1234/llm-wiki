@@ -27,7 +27,7 @@ Interview, Resource triage / Adapt & hire, and Assemble).
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 0 — Resolve factory home, resolve wiki (degrades), detect project state
@@ -187,7 +187,7 @@ If Q6 pointed at real paths/folders, `Read` them, then present a
 |---|---|---|
 | Process norms | style/workflow rules the team should follow | `<factory-home>/instructions/working-guidelines.md` |
 | Domain expertise | shapes the persona drafts Step 5 writes | folded into Step 5's Identity/Expertise sections — not written to a separate file itself |
-| Project facts | product/company-specific facts, currently undocumented | **offered** to the project wiki via `/llm-wiki:wiki-ingest` — never run automatically |
+| Project facts | product/company-specific facts, currently undocumented | **offered** to the project wiki via `/context-wiki:wiki-ingest` — never run automatically |
 
 Show the proposed triage (which passage goes to which destination) and get
 one approval before writing `working-guidelines.md` or drafting anything from
@@ -195,7 +195,7 @@ the domain-expertise passages. A declined row is simply dropped — note it in
 Step 7's bookkeeping as declined, and move on.
 
 When an approved row routes **project facts** to the wiki, invoke
-`/llm-wiki:wiki-ingest` (via the Skill tool, full name — NOT `llm-wiki:ingest`)
+`/context-wiki:wiki-ingest` (via the Skill tool, full name — NOT `context-wiki:ingest`)
 and pass the resolved wiki root: `--wiki "<wiki_root>" <source-paths>` (add
 `--auto` for a multi-file batch; for a single reviewed doc, interactive is
 fine). The `--wiki` value is required — without it wiki-ingest resolves from cwd

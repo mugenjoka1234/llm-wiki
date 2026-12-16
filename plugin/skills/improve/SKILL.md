@@ -27,12 +27,12 @@ always."**
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "llm-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 `/improve` operates entirely on the factory home (personas + pattern jot) —
 it never touches the current project's wiki, so there is no project-wiki
-resolution step here (unlike `/team`, `/session-close`, or the `llm-wiki:`
+resolution step here (unlike `/team`, `/session-close`, or the `context-wiki:`
 skills).
 
 ## Step 1 — Resolve the factory home (git-gated, clean-tree-gated)

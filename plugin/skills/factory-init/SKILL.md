@@ -204,8 +204,8 @@ least `node_modules`, build output dirs, and any app source trees.
 5. **Refresh bundled scripts** (never touches content):
 
 ```bash
-cp "${CLAUDE_PLUGIN_ROOT}/assets/scripts/lint.py" "<wiki-root>/scripts/lint.py"
-cp "${CLAUDE_PLUGIN_ROOT}/assets/scripts/graphify_wiki.py" "<wiki-root>/scripts/graphify_wiki.py"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" "<wiki-root>/scripts/lint.py"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/graphify_wiki.py" "<wiki-root>/scripts/graphify_wiki.py"
 ```
 
 6. **Run lint and report** (do not auto-fix):

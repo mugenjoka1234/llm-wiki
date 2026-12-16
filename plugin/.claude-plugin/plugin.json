@@ -1,6 +1,6 @@
 {
   "name": "context-wiki",
-  "version": "0.3.22",
+  "version": "0.3.23",
   "description": "A persistent markdown wiki plus an AI-factory layer (budgeted persona teams, idempotent session close, human-gated self-improvement) for Claude Code.",
   "author": {
     "name": "Pranay Agrawal",

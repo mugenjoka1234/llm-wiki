@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 PLUGIN_ROOT = Path(__file__).parent.parent.parent  # ~/llm-wiki/plugin/
-LINT = PLUGIN_ROOT / "assets/scripts/lint.py"
+LINT = PLUGIN_ROOT / "scripts/lint.py"
 RESOLVE = PLUGIN_ROOT / "scripts/resolve_wiki.py"
 
 

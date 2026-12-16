@@ -66,9 +66,9 @@ cp "${CLAUDE_PLUGIN_ROOT}/assets/entity-templates/"*.md "$wiki_root/_templates/"
 3. Copy the bundled scripts:
 
 ```bash
-cp "${CLAUDE_PLUGIN_ROOT}/assets/scripts/lint.py" "$wiki_root/scripts/lint.py"
-cp "${CLAUDE_PLUGIN_ROOT}/assets/scripts/capture_snapshots.py" "$wiki_root/scripts/capture_snapshots.py"
-cp "${CLAUDE_PLUGIN_ROOT}/assets/scripts/graphify_wiki.py" "$wiki_root/scripts/graphify_wiki.py"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" "$wiki_root/scripts/lint.py"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/capture_snapshots.py" "$wiki_root/scripts/capture_snapshots.py"
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/graphify_wiki.py" "$wiki_root/scripts/graphify_wiki.py"
 ```
 
 4. Substitute placeholders using Python (handles multi-line values; sed cannot):

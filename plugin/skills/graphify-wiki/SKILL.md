@@ -18,7 +18,7 @@ Compiles a semantic graph index (`_graph.json`) of the wiki: entities, headings,
 2. Run the indexer:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/assets/scripts/graphify_wiki.py" --wiki-root "$wiki_path"
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/graphify_wiki.py" --wiki-root "$wiki_path"
    ```
 
 3. Read `$wiki_path/wiki/_graph.json` back and report to the user: total pages indexed, headings compiled, entities mapped, and the count of keywords found (derived from this wiki's own `tags:` vocabulary — different wikis will index different keyword sets).

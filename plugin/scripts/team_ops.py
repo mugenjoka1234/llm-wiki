@@ -977,7 +977,7 @@ def upgrade_persona(path: Path, description: str | None) -> dict:
 # to ORIENTATION_FOCUS_PAGES focus-tag pages) plus up to
 # PRIOR_POSITIONS_LIMIT self-authored prior positions. `_frontmatter` is a
 # small hand-rolled reader kept local to this module — it must NOT import
-# `assets/scripts/lint.py`, which ships into wikis and is not an importable
+# `scripts/lint.py`, which ships into wikis and is not an importable
 # library from here.
 
 ORIENTATION_FOCUS_PAGES = 5

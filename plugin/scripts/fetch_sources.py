@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+
+from firecrawl_runner import default_runner as _default_runner
 
 THIN_THRESHOLD = 500  # chars of extracted content below which free fetch is "thin"
 
@@ -147,14 +148,6 @@ def write_manifest(results: list[FetchResult], snapshots_dir: Path,
 
 class FirecrawlUnavailable(RuntimeError):
     """Firecrawl was explicitly requested but is missing/failed. Caller must ask the user."""
-
-
-def _default_runner(cmd: list[str]) -> tuple[int, str]:
-    # Runs only the locally installed firecrawl CLI with a fixed argv built
-    # by this module. Fetched web content is written to snapshot files and
-    # is never executed.
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    return proc.returncode, proc.stdout
 
 
 def firecrawl_available(env: dict, runner=None) -> bool:

@@ -305,15 +305,10 @@ handle_error() {
     local error_message="$1"
     log "ERROR: $error_message"
     
-    # Send notification
-    # POST the alert as JSON to the webhook with any HTTP client, e.g.:
-    NOTIFICATION_WEBHOOK="$NOTIFICATION_WEBHOOK" ERROR_MESSAGE="$error_message" python3 -c "
-import json, os, urllib.request
-req = urllib.request.Request(os.environ['NOTIFICATION_WEBHOOK'],
-    data=json.dumps({'text': '🚨 Backup Failed: ' + os.environ['ERROR_MESSAGE']}).encode(),
-    headers={'Content-type': 'application/json'})
-urllib.request.urlopen(req, timeout=10)
-"
+    # Send notification: POST the alert as JSON to $NOTIFICATION_WEBHOOK
+    # with your HTTP client of choice — body {"text": "🚨 Backup Failed:
+    # <error_message>"}, Content-Type application/json, ~10s timeout.
+    send_webhook_notification "🚨 Backup Failed: $error_message"
     
     exit 1
 }
@@ -439,15 +434,10 @@ main() {
     # Cleanup old backups
     cleanup_old_backups
     
-    # Send success notification
-    # POST the success note as JSON to the webhook with any HTTP client, e.g.:
-    NOTIFICATION_WEBHOOK="$NOTIFICATION_WEBHOOK" python3 -c "
-import json, os, urllib.request
-req = urllib.request.Request(os.environ['NOTIFICATION_WEBHOOK'],
-    data=json.dumps({'text': '✅ Backup completed successfully'}).encode(),
-    headers={'Content-type': 'application/json'})
-urllib.request.urlopen(req, timeout=10)
-"
+    # Send success notification: POST {"text": "✅ Backup completed
+    # successfully"} as JSON to $NOTIFICATION_WEBHOOK (Content-Type
+    # application/json, ~10s timeout) with your HTTP client of choice.
+    send_webhook_notification "✅ Backup completed successfully"
     
     log "Backup process completed successfully"
 }

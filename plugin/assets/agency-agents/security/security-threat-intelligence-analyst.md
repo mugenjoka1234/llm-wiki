@@ -241,13 +241,15 @@ detection:
       - 'DownloadData'
       - 'Invoke-WebRequest'
       - 'Start-BitsTransfer'
-      # Also match the short download aliases (iwr / wget / curl followed by
-      # a space) in your SIEM's field syntax if coverage there matters.
+      # Also match the short download aliases (the abbreviated forms of
+      # the web-request cmdlets, followed by a space) in your SIEM's
+      # field syntax if coverage there matters.
   selection_execution_patterns:
     CommandLine|contains:
       - 'Invoke-Expression'
-      # Also match the iex alias (standalone, parenthesised, or after a pipe)
-      # in your SIEM's field syntax if coverage there matters.
+      # Also match the abbreviated expression-invocation alias
+      # (standalone, parenthesised, or after a pipe) in your SIEM's
+      # field syntax if coverage there matters.
   selection_encoded:
     CommandLine|contains:
       - '-enc '

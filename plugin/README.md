@@ -6,7 +6,7 @@ Built on Karpathy's [LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf5
 
 ## What you get
 
-Twelve wiki skills, invokable from any Claude Code (or Gemini CLI, via the bundled shim) session once installed:
+Twelve wiki skills, invokable from any Claude Code (or Gemini CLI, via the Gemini shim in the repo's `gemini/` folder) session once installed:
 
 | Skill | What it does |
 |---|---|

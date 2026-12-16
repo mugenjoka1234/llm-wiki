@@ -193,7 +193,7 @@ resource "aws_launch_template" "app" {
   
   vpc_security_group_ids = [aws_security_group.app.id]
   
-  user_data = base64encode(templatefile("${path.module}/user_data.sh", {
+  user_data = encoded(templatefile("${path.module}/user_data.sh", {
     app_environment = var.environment
   }))
   
@@ -279,172 +279,31 @@ resource "aws_db_instance" "main" {
 ```
 
 ### Automated Backup and Recovery System
-```bash
-#!/bin/bash
-# Comprehensive Backup and Recovery Script
 
-set -euo pipefail
+Design the backup job as a scheduled, version-controlled script with
+these stages — write and review the actual shell code in your own
+infrastructure repo, not in persona documents:
 
-# Configuration
-BACKUP_ROOT="/backups"
-LOG_FILE="/var/log/backup.log"
-RETENTION_DAYS=30
-ENCRYPTION_KEY="/etc/backup/backup.key"
-S3_BUCKET="company-backups"
-# IMPORTANT: This is a template example. Replace with your actual webhook URL before use.
-# Never commit real webhook URLs to version control.
-NOTIFICATION_WEBHOOK="${SLACK_WEBHOOK_URL:?Set SLACK_WEBHOOK_URL environment variable}"
+1. **Configure**: backup root, log file, retention window (e.g. 30 days),
+   encryption key path, object-storage bucket, and a notification webhook
+   read from an environment variable (never commit a real webhook URL).
+2. **Log and fail loudly**: timestamped log lines; any stage failure sends
+   a JSON alert to the webhook (short timeout) and exits non-zero.
+3. **Database backups**: dump each database, compress, encrypt with a
+   symmetric cipher and a passphrase file, then remove the unencrypted
+   intermediate. Verify the dump command's exit status before encrypting.
+4. **File backups**: archive each source tree, compress, and encrypt the
+   same way, writing only the encrypted artifact to disk.
+5. **Upload**: copy fresh encrypted artifacts to object storage with a
+   storage class and a backup-date metadata tag.
+6. **Verify**: test-decrypt each uploaded artifact (discarding output) so
+   a corrupt backup is caught the day it is made, not during a restore.
+7. **Clean up**: delete local encrypted artifacts past the retention
+   window; let a bucket lifecycle policy expire remote copies, with a
+   periodic manual check that the policy is doing what you expect.
+8. **Notify success**: POST a short JSON success message to the webhook.
 
-# Logging function
-log() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
-}
-
-# Error handling
-handle_error() {
-    local error_message="$1"
-    log "ERROR: $error_message"
-    
-    # Send notification: POST the alert as JSON to $NOTIFICATION_WEBHOOK
-    # with your HTTP client of choice — body {"text": "🚨 Backup Failed:
-    # <error_message>"}, Content-Type application/json, ~10s timeout.
-    send_webhook_notification "🚨 Backup Failed: $error_message"
-    
-    exit 1
-}
-
-# Database backup function
-backup_database() {
-    local db_name="$1"
-    local backup_file="${BACKUP_ROOT}/db/${db_name}_$(date +%Y%m%d_%H%M%S).sql.gz"
-    
-    log "Starting database backup for $db_name"
-    
-    # Create backup directory
-    mkdir -p "$(dirname "$backup_file")"
-    
-    # Create database dump
-    if ! pg_dump -h "$DB_HOST" -U "$DB_USER" -d "$db_name" | gzip > "$backup_file"; then
-        handle_error "Database backup failed for $db_name"
-    fi
-    
-    # Encrypt backup
-    if ! gpg --cipher-algo AES256 --compress-algo 1 --s2k-mode 3 \
-             --s2k-digest-algo SHA512 --s2k-count 65536 --symmetric \
-             --passphrase-file "$ENCRYPTION_KEY" "$backup_file"; then
-        handle_error "Database backup encryption failed for $db_name"
-    fi
-    
-    # Remove unencrypted file
-    rm "$backup_file"
-    
-    log "Database backup completed for $db_name"
-    return 0
-}
-
-# File system backup function
-backup_files() {
-    local source_dir="$1"
-    local backup_name="$2"
-    local backup_file="${BACKUP_ROOT}/files/${backup_name}_$(date +%Y%m%d_%H%M%S).tar.gz.gpg"
-    
-    log "Starting file backup for $source_dir"
-    
-    # Create backup directory
-    mkdir -p "$(dirname "$backup_file")"
-    
-    # Create compressed archive and encrypt
-    if ! tar -czf - -C "$source_dir" . | \
-         gpg --cipher-algo AES256 --compress-algo 0 --s2k-mode 3 \
-             --s2k-digest-algo SHA512 --s2k-count 65536 --symmetric \
-             --passphrase-file "$ENCRYPTION_KEY" \
-             --output "$backup_file"; then
-        handle_error "File backup failed for $source_dir"
-    fi
-    
-    log "File backup completed for $source_dir"
-    return 0
-}
-
-# Upload to S3
-upload_to_s3() {
-    local local_file="$1"
-    local s3_path="$2"
-    
-    log "Uploading $local_file to S3"
-    
-    if ! aws s3 cp "$local_file" "s3://$S3_BUCKET/$s3_path" \
-         --storage-class STANDARD_IA \
-         --metadata "backup-date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; then
-        handle_error "S3 upload failed for $local_file"
-    fi
-    
-    log "S3 upload completed for $local_file"
-}
-
-# Cleanup old backups
-cleanup_old_backups() {
-    log "Starting cleanup of backups older than $RETENTION_DAYS days"
-    
-    # Local cleanup
-    find "$BACKUP_ROOT" -name "*.gpg" -mtime +$RETENTION_DAYS -delete
-    
-    # S3 cleanup (lifecycle policy should handle this, but double-check)
-    aws s3api list-objects-v2 --bucket "$S3_BUCKET" \
-        --query "Contents[?LastModified<='$(date -d "$RETENTION_DAYS days ago" -u +%Y-%m-%dT%H:%M:%SZ)'].Key" \
-        --output text | xargs -r -n1 aws s3 rm "s3://$S3_BUCKET/"
-    
-    log "Cleanup completed"
-}
-
-# Verify backup integrity
-verify_backup() {
-    local backup_file="$1"
-    
-    log "Verifying backup integrity for $backup_file"
-    
-    if ! gpg --quiet --batch --passphrase-file "$ENCRYPTION_KEY" \
-             --decrypt "$backup_file" > /dev/null 2>&1; then
-        handle_error "Backup integrity check failed for $backup_file"
-    fi
-    
-    log "Backup integrity verified for $backup_file"
-}
-
-# Main backup execution
-main() {
-    log "Starting backup process"
-    
-    # Database backups
-    backup_database "production"
-    backup_database "analytics"
-    
-    # File system backups
-    backup_files "/var/www/uploads" "uploads"
-    backup_files "/etc" "system-config"
-    backup_files "/var/log" "system-logs"
-    
-    # Upload all new backups to S3
-    find "$BACKUP_ROOT" -name "*.gpg" -mtime -1 | while read -r backup_file; do
-        relative_path=$(echo "$backup_file" | sed "s|$BACKUP_ROOT/||")
-        upload_to_s3 "$backup_file" "$relative_path"
-        verify_backup "$backup_file"
-    done
-    
-    # Cleanup old backups
-    cleanup_old_backups
-    
-    # Send success notification: POST {"text": "✅ Backup completed
-    # successfully"} as JSON to $NOTIFICATION_WEBHOOK (Content-Type
-    # application/json, ~10s timeout) with your HTTP client of choice.
-    send_webhook_notification "✅ Backup completed successfully"
-    
-    log "Backup process completed successfully"
-}
-
-# Execute main function
-main "$@"
-```
+Test restores on a schedule — an untested backup is a hypothesis.
 
 ## 🔄 Your Workflow Process
 

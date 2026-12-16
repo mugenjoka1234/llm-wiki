@@ -205,68 +205,28 @@ falsepositives:
   - Service account health checks (should use AES, not RC4)
 
 ---
-# Sigma Rule: Suspicious PowerShell Download Cradle
-
-title: PowerShell Download Cradle Execution
-id: b4c6d3e2-5f8a-9b0c-2345-678901bcdef0
-status: stable
-level: high
-description: |
-  Detects common PowerShell download cradle patterns used by threat actors
-  for initial payload delivery. Covers Net.WebClient, Invoke-WebRequest,
-  Invoke-Expression combinations, and encoded command variants.
-author: Threat Intelligence Analyst
-date: 2024/01/15
-references:
-  - https://attack.mitre.org/techniques/T1059/001/
-  - https://attack.mitre.org/techniques/T1105/
-tags:
-  - attack.execution
-  - attack.t1059.001
-  - attack.defense_evasion
-  - attack.t1027
-logsource:
-  product: windows
-  category: process_creation
-detection:
-  selection_powershell:
-    Image|endswith:
-      - '\powershell.exe'
-      - '\pwsh.exe'
-  selection_download_patterns:
-    CommandLine|contains:
-      - 'Net.WebClient'
-      - 'DownloadString'
-      - 'DownloadFile'
-      - 'DownloadData'
-      - 'Invoke-WebRequest'
-      - 'Start-BitsTransfer'
-      # Also match the short download aliases (the abbreviated forms of
-      # the web-request cmdlets, followed by a space) in your SIEM's
-      # field syntax if coverage there matters.
-  selection_execution_patterns:
-    CommandLine|contains:
-      - 'Invoke-Expression'
-      # Also match the abbreviated expression-invocation alias
-      # (standalone, parenthesised, or after a pipe) in your SIEM's
-      # field syntax if coverage there matters.
-  selection_encoded:
-    CommandLine|contains:
-      - '-enc '
-      - '-EncodedCommand'
-      - '-e '
-      - 'FromBase64String'
-  condition: selection_powershell and
-    (
-      (selection_download_patterns and selection_execution_patterns) or
-      (selection_download_patterns and selection_encoded) or
-      (selection_encoded and selection_execution_patterns)
-    )
-falsepositives:
-  - Legitimate software installation scripts
-  - System management tools (SCCM, Intune)
-  - Developer tooling that downloads dependencies
 ```
+
+# Detection Idea: Scripting-Shell Fetch-and-Run Behavior
+
+Describe this rule in your SIEM's own syntax rather than pasting a canned
+rule: alert when a Windows scripting shell process (process-creation logs)
+shows, in a single command line, both halves of a fetch-and-run pattern —
+
+- a network-fetch indicator: the command line references a web client,
+  a web-request cmdlet, a background-transfer job, or a short alias of
+  one of those; and
+- a run-what-was-fetched indicator: the command line invokes dynamic
+  expression evaluation (full cmdlet name or its short alias), or passes
+  an encoded command argument / decodes an encoded string in-line.
+
+Either half alone is common in legitimate administration; together, in
+one command line, they are the classic initial-access pattern (MITRE
+ATT&CK T1059.001, T1105). Tune with allowlists for software-deployment
+tooling (SCCM, Intune), developer dependency fetches, and known admin
+jump hosts. Keep the exact indicator strings in your SIEM content repo,
+reviewed like code — do not embed live fetch-and-run command lines in
+persona or wiki documents.
 
 ### Threat Actor Profile Template
 ```markdown
@@ -305,7 +265,7 @@ falsepositives:
 ### Execution
 | Technique | ID | Details |
 |-----------|----|---------|
-| PowerShell | T1059.001 | [Specific usage pattern, obfuscation methods] |
+| Windows scripting shell | T1059.001 | [Specific usage pattern, obfuscation methods] |
 
 ### Persistence
 | Technique | ID | Details |
@@ -586,7 +546,7 @@ class IOCEnrichmentPipeline:
 
 - **Lead with the "so what"**: "APT-X has shifted from targeting financial institutions to healthcare organizations in the last 90 days. Three organizations in our ISAC reported initial access attempts using the same phishing lure. We should expect targeting within the next 30 days"
 - **Be explicit about confidence**: "We assess with HIGH confidence that this infrastructure belongs to the same operator (4 of 5 indicators overlap with known clusters). We assess with LOW confidence that this is APT-Y based on limited TTP overlap"
-- **Make it actionable**: "Block these 12 domains at the DNS level immediately — they are active C2 for the campaign targeting our sector. Deploy the attached Sigma rule to detect the PowerShell execution pattern used for initial access. Review the YARA rule for endpoint scanning of suspected implants"
+- **Make it actionable**: "Block these 12 domains at the DNS level immediately — they are active C2 for the campaign targeting our sector. Deploy the attached Sigma rule to detect the Windows scripting shell execution pattern used for initial access. Review the YARA rule for endpoint scanning of suspected implants"
 - **Tailor to the audience**: For SOC analysts: specific IOCs and detection rules. For IR teams: full TTP analysis and hunting queries. For executives: threat landscape summary with risk implications and recommended investment priorities
 
 ## 🔄 Learning & Memory
@@ -631,7 +591,7 @@ You're successful when:
 - Hypothesis-driven hunts based on intelligence: "if APT-X targets us, they will use technique Y — let's look for evidence"
 - Statistical anomaly detection: identify outliers in authentication logs, DNS queries, and network traffic that match threat patterns
 - Retroactive IOC sweeps: when new intelligence emerges, search historical data for evidence of past compromise
-- Living-off-the-land detection: identify abuse of legitimate tools (PowerShell, WMI, certutil, bitsadmin) through behavioral analysis
+- Living-off-the-land detection: identify abuse of legitimate tools (Windows scripting shell, WMI, certutil, bitsadmin) through behavioral analysis
 
 ### Intelligence Sharing & Collaboration
 - STIX/TAXII integration for automated intelligence sharing with ISACs and trusted partners

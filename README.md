@@ -63,7 +63,7 @@ After editing a local checkout of the plugin: `/reload-plugins` in-session.
 - **Claude Code.** All 17 skills work there.
 - **python3** — standard library only. No `pip install` needed for any bundled script.
 - **git** — each wiki and each factory home is its own git repo (history + rollback).
-- **Gemini CLI** — the wiki skills (research, analyze, critique, synthesize, query, wiki-init, wiki-lint, etc.) work there too via the bundled shim (`plugin/GEMINI.md`); the five factory skills (`factory-init`, `/staff`, `/team`, `/session-close`, `/improve`) are Claude Code-only.
+- **Gemini CLI** — the wiki skills (research, analyze, critique, synthesize, query, wiki-init, wiki-lint, etc.) work there too via the Gemini shim in this repo (`gemini/`, outside the Claude plugin bundle — clone plus symlinks, see `gemini/README.md`); `/staff` also runs there, the other factory skills (`factory-init`, `/team`, `/session-close`, `/improve`) are Claude Code-only.
 
 ## Quick start
 

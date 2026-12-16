@@ -1,6 +1,6 @@
 ---
 name: overview-refresh
-description: Rewrite wiki/overview.md in place after major ingest sessions. Reads recent log entries and top entity pages, drafts new content, shows diff, requires confirmation before writing. Use when the user says "refresh the overview", "update the overview", "overview is stale", "rewrite overview". Optional: --since YYYY-MM-DD to scope the change window.
+description: 'Rewrite wiki/overview.md in place after major ingest sessions. Reads recent log entries and top entity pages, drafts new content, shows diff, requires confirmation before writing. Use when the user says "refresh the overview", "update the overview", "overview is stale", "rewrite overview". Optional: --since YYYY-MM-DD to scope the change window.'
 ---
 
 # overview-refresh skill

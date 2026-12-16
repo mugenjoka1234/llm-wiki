@@ -1,6 +1,6 @@
 ---
 name: session-close
-description: Close out a working session, idempotently: sweep stray files and unmanifested raw drops into the wiki (the only guaranteed stub-creation point), write/refresh the session page and any decision pages, keep overview.md and the quarterly log current, jot durable user-feedback patterns to the factory home (degrades gracefully — skipped, not blocked, when the factory home is unavailable), then lint and reindex. A crashed close is fixed by re-running it. Use when the user says "wrap up", "close the session", "done for today", or invokes `/session-close`.
+description: 'Close out a working session, idempotently: sweep stray files and unmanifested raw drops into the wiki (the only guaranteed stub-creation point), write/refresh the session page and any decision pages, keep overview.md and the quarterly log current, jot durable user-feedback patterns to the factory home (degrades gracefully — skipped, not blocked, when the factory home is unavailable), then lint and reindex. A crashed close is fixed by re-running it. Use when the user says "wrap up", "close the session", "done for today", or invokes `/session-close`.'
 ---
 
 # session-close skill

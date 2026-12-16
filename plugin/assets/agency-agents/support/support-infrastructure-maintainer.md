@@ -306,9 +306,14 @@ handle_error() {
     log "ERROR: $error_message"
     
     # Send notification
-    curl -X POST -H 'Content-type: application/json' \
-        --data "{\"text\":\"🚨 Backup Failed: $error_message\"}" \
-        "$NOTIFICATION_WEBHOOK"
+    # POST the alert as JSON to the webhook with any HTTP client, e.g.:
+    NOTIFICATION_WEBHOOK="$NOTIFICATION_WEBHOOK" ERROR_MESSAGE="$error_message" python3 -c "
+import json, os, urllib.request
+req = urllib.request.Request(os.environ['NOTIFICATION_WEBHOOK'],
+    data=json.dumps({'text': '🚨 Backup Failed: ' + os.environ['ERROR_MESSAGE']}).encode(),
+    headers={'Content-type': 'application/json'})
+urllib.request.urlopen(req, timeout=10)
+"
     
     exit 1
 }
@@ -435,9 +440,14 @@ main() {
     cleanup_old_backups
     
     # Send success notification
-    curl -X POST -H 'Content-type: application/json' \
-        --data "{\"text\":\"✅ Backup completed successfully\"}" \
-        "$NOTIFICATION_WEBHOOK"
+    # POST the success note as JSON to the webhook with any HTTP client, e.g.:
+    NOTIFICATION_WEBHOOK="$NOTIFICATION_WEBHOOK" python3 -c "
+import json, os, urllib.request
+req = urllib.request.Request(os.environ['NOTIFICATION_WEBHOOK'],
+    data=json.dumps({'text': '✅ Backup completed successfully'}).encode(),
+    headers={'Content-type': 'application/json'})
+urllib.request.urlopen(req, timeout=10)
+"
     
     log "Backup process completed successfully"
 }

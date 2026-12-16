@@ -87,11 +87,11 @@ section_names_formatted="- **Strengths / Weaknesses** — pros/cons (competitors
 export domain purpose entity_types_formatted section_names_formatted today
 
 for tmpl_basename in CLAUDE.md README.md schema-decisions.md; do
-    if [ "$tmpl_basename" = "CLAUDE.md" ]; then
-        src="${CLAUDE_PLUGIN_ROOT}/assets/claude-md-template.md"
-    else
-        src="${CLAUDE_PLUGIN_ROOT}/assets/${tmpl_basename}.template"
-    fi
+    case "$tmpl_basename" in
+        CLAUDE.md)          src="${CLAUDE_PLUGIN_ROOT}/assets/claude-md-template.md" ;;
+        README.md)          src="${CLAUDE_PLUGIN_ROOT}/assets/readme-template.md" ;;
+        schema-decisions.md) src="${CLAUDE_PLUGIN_ROOT}/assets/schema-decisions-template.md" ;;
+    esac
     # schema-decisions.md goes under docs/
     if [ "$tmpl_basename" = "schema-decisions.md" ]; then
         dst="$wiki_root/docs/$tmpl_basename"
@@ -118,7 +118,7 @@ with open(dst, 'w') as f:
 done
 unset _SRC _DST
 
-cp "${CLAUDE_PLUGIN_ROOT}/assets/gitignore.template" "$wiki_root/.gitignore"
+cp "${CLAUDE_PLUGIN_ROOT}/assets/gitignore-template.txt" "$wiki_root/.gitignore"
 
 # Write schema.yaml — machine-readable entity type declarations
 python3 -c "

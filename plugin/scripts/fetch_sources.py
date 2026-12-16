@@ -150,6 +150,9 @@ class FirecrawlUnavailable(RuntimeError):
 
 
 def _default_runner(cmd: list[str]) -> tuple[int, str]:
+    # Runs only the locally installed firecrawl CLI with a fixed argv built
+    # by this module. Fetched web content is written to snapshot files and
+    # is never executed.
     proc = subprocess.run(cmd, capture_output=True, text=True)
     return proc.returncode, proc.stdout
 

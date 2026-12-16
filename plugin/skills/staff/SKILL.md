@@ -1,6 +1,6 @@
 ---
 name: staff
-description: Guide a user through staffing an AI Factory team: context-first interview against a fixed 7-item checklist (confirm-or-correct from context, one question at a time), corpus triage into guidelines/persona-shaping/wiki-ingest offers, doctrine-driven slate composition (decision coverage, tension by design, evidence-style diversity), and layered hiring — base personas to the factory home, client-flavored copies to the project wiki — each validated and diff-gated. Use when the user says "/staff", "staff my team", "help me hire", or "build my agent team".
+description: 'Guide a user through staffing an AI Factory team: context-first interview against a fixed 7-item checklist (confirm-or-correct from context, one question at a time), corpus triage into guidelines/persona-shaping/wiki-ingest offers, doctrine-driven slate composition (decision coverage, tension by design, evidence-style diversity), and layered hiring — base personas to the factory home, client-flavored copies to the project wiki — each validated and diff-gated. Use when the user says "/staff", "staff my team", "help me hire", or "build my agent team".'
 ---
 
 # staff skill

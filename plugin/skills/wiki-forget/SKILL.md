@@ -1,6 +1,6 @@
 ---
 name: wiki-forget
-description: Remove a wiki from the plugin registry. Does NOT delete any files — only removes the registry entry. Use when the user says "forget this wiki", "remove wiki from registry", "deregister wiki", "wiki was deleted", or when a stale entry appears in the registry. Arg: optional path to the wiki to remove.
+description: 'Remove a wiki from the plugin registry. Does NOT delete any files — only removes the registry entry. Use when the user says "forget this wiki", "remove wiki from registry", "deregister wiki", "wiki was deleted", or when a stale entry appears in the registry. Arg: optional path to the wiki to remove.'
 ---
 
 # wiki-forget skill

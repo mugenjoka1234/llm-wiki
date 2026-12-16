@@ -159,7 +159,10 @@ def apply_fix_to_cluster(df: pd.DataFrame, column: str, fix: dict) -> pd.DataFra
         df['quarantine_reason'] = f"Low confidence: {fix['confidence_score']}"
         return df
 
-    transform_fn = eval(fix['transformation'])  # safe — evaluated only after strict validation gate (lambda-only, no imports/exec/os)
+    # Compile the validated lambda through a restricted evaluator (e.g. an
+    # AST-whitelist interpreter) — never a raw eval of model output, even
+    # after the strict validation gate (lambda-only, no imports/exec/os).
+    transform_fn = restricted_lambda(fix['transformation'])
     df[column] = df[column].map(transform_fn)
     df['validation_status'] = 'AI_FIXED'
     df['ai_reasoning'] = fix['reasoning']

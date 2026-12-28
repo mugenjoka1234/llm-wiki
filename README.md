@@ -83,6 +83,12 @@ Three layers, one owner each:
 
 ---
 
+## See a real one
+
+[ai-research-wiki](https://github.com/mugenjoka1234/ai-research-wiki) is a live, public wiki built with this plugin — research on making AI output not look or read like AI slop, across two tracks (frontend design and business writing). It is a useful worked example because it is small and current: raw sources with a manifest in `raw/`, an overview page carrying the current theses with their caveats, and decision pages recording choices like running one shared wiki for both tracks. Browse it to see what the scaffold, ingest and lint discipline produce in practice, rather than in a toy demo.
+
+---
+
 ## Skills
 
 12 skills in the wiki subsystem plus 5 Claude-only skills in the factory subsystem — 17 total.

@@ -27,7 +27,7 @@ always."**
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 `/improve` operates entirely on the factory home (personas + pattern jot) —
@@ -38,7 +38,7 @@ skills).
 ## Step 1 — Resolve the factory home (git-gated, clean-tree-gated)
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" resolve-factory-home
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" resolve-factory-home
 ```
 
 Branch on `status` — this is the **same** rule as `/team`'s, the opposite of
@@ -149,7 +149,7 @@ to edit; just display it for the user's own judgment):
 0. **Routing lookup, before drafting anything:**
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" list-copies "<slug>"
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" list-copies "<slug>"
    ```
 
    Returns `{"copies": [{"wiki", "path", "forked", "drifted"}, ...]}` (plus
@@ -286,7 +286,7 @@ For each **approved** proposal, in order:
 2. Run the deterministic guard against the original and the scratch copy:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" anchors-unchanged "<target-file>" "<scratch-path>"
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" anchors-unchanged "<target-file>" "<scratch-path>"
    ```
 
    Exit codes are this skill's branch points:
@@ -299,7 +299,7 @@ For each **approved** proposal, in order:
      1. Fence the anchors in place (no `--description` — this run changes
         fencing only, never the description):
         ```bash
-        python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" upgrade-persona "<factory-home>/agents/<slug>.md"
+        python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" upgrade-persona "<factory-home>/agents/<slug>.md"
         ```
         This is an atomic (tmp+rename) write to the real persona file — it
         already happened by the time the command returns. **Disclose it to
@@ -331,7 +331,7 @@ For each **approved** proposal, in order:
 3. Validate the scratch copy:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-persona "<scratch-path>" [--project "<registry-basename>"]
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" validate-persona "<scratch-path>" [--project "<registry-basename>"]
    ```
 
    **Project copies validate with `--project`:** when `<target-file>` is a

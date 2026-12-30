@@ -1,5 +1,8 @@
 # context-wiki
 
+
+> **Directory edition note:** This package ships skills, agents, and assets only. Companion Python scripts live in the GitHub repository root (`scripts/`) and require a repo checkout; script-backed steps will tell you if they are unavailable. Full bundling returns after Verified status.
+
 **A persistent wiki, plus an AI-factory layer on top.** A Claude Code plugin that dispatches specialist agents to research, analyze, critique, and synthesize — filing findings into a growing markdown wiki that compounds over time — and, once a factory home is registered, guides a user through staffing a team, spawns budgeted persona teams that read that wiki, close out sessions idempotently, and propose their own instruction edits for human approval.
 
 Built on Karpathy's [LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).

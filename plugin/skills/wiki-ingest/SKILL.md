@@ -8,7 +8,7 @@ description: Ingest a raw source file into the wiki — runs the PII gate, produ
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -198,7 +198,7 @@ Read `<wiki>/CLAUDE.md` § Ingest workflow. Execute step-by-step:
 
     Check the registry for this wiki's parent field:
     ```bash
-    parent_path=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --get-parent "$wiki_path")
+    parent_path=$(python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --get-parent "$wiki_path")
     ```
 
     If `parent_path` is non-empty:

@@ -8,14 +8,14 @@ description: 'Rewrite wiki/overview.md in place after major ingest sessions. Rea
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
 
 1. **Resolve wiki:**
    ```bash
-   resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)")
+   resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)")
    ```
    Parse JSON. If source is `none` → "No wiki found here. Run `/context-wiki:wiki-init` first." — STOP. If `registry-ambiguous` → present options and ask user to pick.
 

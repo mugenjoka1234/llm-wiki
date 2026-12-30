@@ -15,13 +15,13 @@ Two modes:
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 1 — Resolve the factory home
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" resolve-factory-home
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" resolve-factory-home
 ```
 
 Branch on `status`:
@@ -32,7 +32,7 @@ Branch on `status`:
   `agents/` and `teams/` directory at a path the user chooses. Then:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" register-factory-home "<path-user-gave>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" register-factory-home "<path-user-gave>"
 ```
 
 Copy the citation standard into the new factory home (skip if it already
@@ -110,7 +110,7 @@ as stray markdown — e.g. `mockups`, app source dirs).
 Verify:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --get-docs-path "$(pwd)/$(basename "$(pwd)")-wiki"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --get-docs-path "$(pwd)/$(basename "$(pwd)")-wiki"
 ```
 
 Expected: the absolute docs path prints.
@@ -178,7 +178,7 @@ directory or pass the wiki path as an argument.
 1. **Resolve the wiki.** Run:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)"
 ```
 
 If `source` is `none`, ask the user for the wiki path and verify it with
@@ -192,7 +192,7 @@ registry, append a registry entry the same way wiki-init does (path|domain|creat
 4. **docs_path** — check first:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --get-docs-path "<wiki-root>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --get-docs-path "<wiki-root>"
 ```
 
 If empty, follow Steps 3–4 of scaffold mode to declare and write it. For a wiki
@@ -204,8 +204,8 @@ least `node_modules`, build output dirs, and any app source trees.
 5. **Refresh bundled scripts** (never touches content):
 
 ```bash
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" "<wiki-root>/scripts/lint.py"
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/graphify_wiki.py" "<wiki-root>/scripts/graphify_wiki.py"
+cp "${CLAUDE_PLUGIN_ROOT}/../scripts/lint.py" "<wiki-root>/scripts/lint.py"
+cp "${CLAUDE_PLUGIN_ROOT}/../scripts/graphify_wiki.py" "<wiki-root>/scripts/graphify_wiki.py"
 ```
 
 6. **Run lint and report** (do not auto-fix):

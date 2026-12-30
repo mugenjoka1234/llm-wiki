@@ -12,7 +12,7 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -49,7 +49,7 @@ Before synthesizing, check `wiki/digests/catalog.md` to see which digests alread
 4. Build agent prompt:
    ```bash
    pages_list=$(echo "$page_paths" | tr '\n' ',' | sed 's/,$//')
-   prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+   prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
        --agent synthesizer --wiki "$wiki_path" --pages "$pages_list")
    ```
 

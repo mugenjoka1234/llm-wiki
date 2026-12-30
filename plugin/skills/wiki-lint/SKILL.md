@@ -8,14 +8,14 @@ description: Run the deterministic lint pass on the current wiki. Also handles O
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
 
 1. Resolve wiki:
    ```bash
-   resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)")
+   resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)")
    ```
    Parse JSON. If source is `none` → "No wiki found; run `/context-wiki:wiki-init` first." If `registry-ambiguous` → present options and ask user to pick.
 
@@ -33,7 +33,7 @@ description: Run the deterministic lint pass on the current wiki. Also handles O
 
 4. On exit 1 or 2, offer to help fix (e.g. "Want me to walk through the stale pages?").
 
-5. Opportunistic registry compaction: if `${CLAUDE_PLUGIN_DATA}/registry.txt` has more than 500 lines, run `${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py --compact`.
+5. Opportunistic registry compaction: if `${CLAUDE_PLUGIN_DATA}/registry.txt` has more than 500 lines, run `${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py --compact`.
 
 ## Obsidian setup (for existing wikis)
 

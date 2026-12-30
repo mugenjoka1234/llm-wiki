@@ -12,7 +12,7 @@ Before analyzing a file, check if the wiki already has an entity page for the su
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -25,7 +25,7 @@ Before analyzing a file, check if the wiki already has an entity page for the su
 
 3. Build agent prompt:
    ```bash
-   prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+   prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
        --agent analyst --wiki "$wiki_path" --target "$target_path")
    ```
 

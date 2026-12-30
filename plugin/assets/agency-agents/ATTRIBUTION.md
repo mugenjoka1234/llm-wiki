@@ -3,7 +3,7 @@
 The agent persona files vendored under this directory (`agency-agents/`,
 excluding this file) are sourced from a third-party catalog and are **not**
 original work of this plugin. Do not hand-edit them — re-run
-`plugin/scripts/sync_agency_agents.py` to refresh.
+`scripts/sync_agency_agents.py` to refresh.
 
 - Source repository: https://github.com/msitarzewski/agency-agents
 - Synced ref: `main`

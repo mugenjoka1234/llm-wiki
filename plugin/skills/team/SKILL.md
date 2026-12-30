@@ -26,14 +26,14 @@ Three invocation forms:
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 Resolve the project wiki the same way every other skill does — it supplies
 `--wiki-root` for context assembly later:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)"
 ```
 
 If `source` is `none` or ambiguous, resolve it the same way `research`/`analyze`
@@ -43,7 +43,7 @@ never proceeds against an unresolved wiki.
 ## Step 1 — Resolve the factory home and the team
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" resolve-factory-home
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" resolve-factory-home
 ```
 
 Branch on `status`:
@@ -96,7 +96,7 @@ Preflight-resolved wiki root so any project-layer persona copy supersedes its
 factory-home base for this run:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" resolve-team "<name>" --wiki-root "<wiki-root>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" resolve-team "<name>" --wiki-root "<wiki-root>"
 ```
 
 This call re-checks the factory home itself and will also exit 2 with a JSON
@@ -165,7 +165,7 @@ from the wiki root yourself). A **factory-layer** member is unchanged — no
 `--project`, the factory-home denylist is absolute, no exceptions:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-persona "<member-file>" [--project "<member's project value>"]
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" validate-persona "<member-file>" [--project "<member's project value>"]
 ```
 
 - **Exit 0** (`ok: true`) → proceed straight to Step 3 for this member.
@@ -180,7 +180,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-persona "<member-fi
        biography).
     3. Run:
        ```bash
-       python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" upgrade-persona "<member-file>" --description "<drafted text>"
+       python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" upgrade-persona "<member-file>" --description "<drafted text>"
        ```
        This is an atomic (tmp+rename) write to the real persona file — it
        already happened by the time the command returns. This lazy-upgrade
@@ -247,7 +247,7 @@ For every member that passed Step 2 (default members, plus any explicitly
 requested on-demand members):
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" assemble-context --wiki-root "<wiki-root>" --persona "<member-file>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" assemble-context --wiki-root "<wiki-root>" --persona "<member-file>"
 ```
 
 Returns `{"persona": ..., "orientation": [<paths>], "prior_positions":
@@ -309,7 +309,7 @@ identity has to live in the dispatch prompt itself, verbatim):
    ```
 
    Before composing the deliverable-stub instruction, resolve the project's
-   docs_path: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py"
+   docs_path: `python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py"
    --get-docs-path "<wiki-root>"` and include the resolved path in every
    dispatch so the sub-agent knows where deliverables (and their stubs'
    `external-ref:`) go; if unset/absent, say so in the dispatch and tell the
@@ -338,7 +338,7 @@ rather than a hope. For each returned output, write it verbatim to a temp file
 and run:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-report "<temp-file>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" validate-report "<temp-file>"
 ```
 
 - **Exit 0** (`ok: true`) → the report is well-formed; carry on.
@@ -364,7 +364,7 @@ panel roster**:
   (its project copy's base has changed since the copy forked), surface it
   plainly as a note — this is disclosure, not a stop — quoting the exact
   remediation command: `python3
-  "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" ack-fork "<member-file>"`. If
+  "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" ack-fork "<member-file>"`. If
   the member carries a `layer_warning` instead (its project copy was
   unreadable and the member ran on its factory-layer base), surface that
   too, so the user knows they got the factory base, not the project copy
@@ -442,7 +442,7 @@ Same pipeline, single member, no team YAML and no synthesis step:
    to a candidate slug, then resolve it through the same layered machinery
    Step 1 uses — never a hand-rolled path check:
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" resolve-persona "<slug>" --wiki-root "<wiki-root>"
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" resolve-persona "<slug>" --wiki-root "<wiki-root>"
    ```
    Exit 0 returns `{"file": ..., "layer": "project"|"factory"}` (+
    `"project"`/`"drift_notice"`/`"layer_warning"` under the same conditions
@@ -478,13 +478,13 @@ Only continue below once a single role for a single task is settled.
    tie-break `search-candidates` documents (ties break starter > references
    > catalog):
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" search-candidates --query "<role terms>" --source references
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" search-candidates --query "<role terms>" --source references
    ```
    **This pool may be empty — it currently is** in the real factory home.
    When it has nothing usable for `<role>`, fall back to the vendored
    catalog:
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" search-candidates --query "<role terms>" --source catalog
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" search-candidates --query "<role terms>" --source catalog
    ```
    If neither pool has anything usable, draft the persona from the role
    description + task directly, or from a source file the user names.
@@ -507,7 +507,7 @@ Only continue below once a single role for a single task is settled.
 4. **Validate before saving — never save an invalid persona.** Write the
    draft to a scratch temp path (not the real roster location yet) and run:
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-persona "<scratch-path>"
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" validate-persona "<scratch-path>"
    ```
    If it errors, show the errors to the user and fix the draft (missing
    description, missing citation anchor, denylist hit, etc.) — repeat

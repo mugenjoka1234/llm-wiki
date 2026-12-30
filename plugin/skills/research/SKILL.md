@@ -33,7 +33,7 @@ markdown --redact-pii`.
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -46,10 +46,10 @@ markdown --redact-pii`.
    # Explicit wiki path override (e.g. from factory's wiki-integration skill)
    if [[ "$ARGUMENTS" =~ --wiki[[:space:]]+([^[:space:]]+) ]]; then
      explicit_wiki="${BASH_REMATCH[1]}"
-     resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --wiki-path "$explicit_wiki")
+     resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --wiki-path "$explicit_wiki")
      topic="${ARGUMENTS/--wiki $explicit_wiki/}"
    else
-     resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)")
+     resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)")
      topic="$ARGUMENTS"
    fi
    ```
@@ -71,7 +71,7 @@ markdown --redact-pii`.
 
 4. **Plan (Haiku).** Build the planner prompt and dispatch `context-wiki:wiki-planner`.
    ```bash
-   prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+   prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
        --agent planner --wiki "$wiki_path" --questions "$questions")
    ```
    Handle exit code 1 (likely missing ## Purpose) per FC-4. Pass the
@@ -84,7 +84,7 @@ markdown --redact-pii`.
 
 5. **Fetch once (no LLM).**
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/fetch_sources.py" \
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/fetch_sources.py" \
        --plan "$plan_json" \
        --snapshots-dir "$wiki_path/raw/snapshots" \
        --fetcher "$fetcher"
@@ -106,7 +106,7 @@ markdown --redact-pii`.
 6. **Read (Sonnet).** Build the reader prompt with the snapshot file paths from the
    manifest:
    ```bash
-   prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+   prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
        --agent researcher --wiki "$wiki_path" \
        --questions "$questions" --snapshots "$snapshot_paths")
    ```
@@ -115,7 +115,7 @@ markdown --redact-pii`.
    ```bash
    output_file=$(mktemp)
    echo "$agent_output" > "$output_file"
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_agent_output.py" \
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/validate_agent_output.py" \
        --agent researcher --content "$output_file"
    validate_exit=$?
    ```

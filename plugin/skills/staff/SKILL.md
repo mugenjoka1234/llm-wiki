@@ -27,7 +27,7 @@ Interview, Resource triage / Adapt & hire, and Assemble).
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 0 — Resolve factory home, resolve wiki (degrades), detect project state
@@ -35,7 +35,7 @@ Interview, Resource triage / Adapt & hire, and Assemble).
 **Factory home — hard requirement, same rule as `/team`:**
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" resolve-factory-home
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" resolve-factory-home
 ```
 
 Branch on `status`:
@@ -58,7 +58,7 @@ or `instructions/working-guidelines.md` later in the flow.
 **Wiki — soft requirement, degrades gracefully (unlike `/team`):**
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)"
 ```
 
 - `source: cwd` or `registry-unique` → note `wiki_root`; project-copy offers
@@ -226,7 +226,7 @@ model's questions and the slate it proposes; it knows *why* it is asking.
 ### Finding candidates
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" search-candidates --query "<terms>" [--division "<division>"] [--source starter|catalog|references|all]
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" search-candidates --query "<terms>" [--division "<division>"] [--source starter|catalog|references|all]
 ```
 
 Returns `{"results": [{name, source, division, description, path, score}, ...]}`,
@@ -306,7 +306,7 @@ For each approved slate row:
    in whichever layer(s) this hire could land in:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" resolve-persona "<slug>" [--wiki-root "<wiki-root>"]
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" resolve-persona "<slug>" [--wiki-root "<wiki-root>"]
    ```
 
    Exit 0 (a hit) means the slug is **already taken** — branch on the
@@ -349,7 +349,7 @@ For each approved slate row:
 4. **Validate before saving:**
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/team_ops.py" validate-persona "<scratch-path>" [--project "<registry-basename>"]
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/team_ops.py" validate-persona "<scratch-path>" [--project "<registry-basename>"]
    ```
 
    For a **base** hire, omit `--project` — the factory-home denylist is

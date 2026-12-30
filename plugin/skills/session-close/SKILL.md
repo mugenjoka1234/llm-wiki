@@ -32,7 +32,7 @@ after the wiki is already resolved.)
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Step 0 — Resolve & session ID
@@ -40,7 +40,7 @@ after the wiki is already resolved.)
 Resolve the project wiki the same way every other skill does:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)"
 ```
 
 If `source` is `none` or ambiguous, resolve it the same way `research`/`team`
@@ -51,7 +51,7 @@ cannot be resolved.
 Resolve the factory home:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" resolve-factory-home
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" resolve-factory-home
 ```
 
 Branch on `status` — this is the **opposite** of `/team`'s rule, which STOPs
@@ -94,7 +94,7 @@ idempotency guard for every `append-once` call in this skill.
 ## Step 1 — Sweep (the sole guaranteed stub-creation point)
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" sweep-scan --wiki-root "<wiki-root>"
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/session_ops.py" sweep-scan --wiki-root "<wiki-root>"
 ```
 
 Returns `{"strays": [...], "raw_unmanifested": [...], "docs_path": ..., ...}`
@@ -110,7 +110,7 @@ session:
     required so it files into THIS session's wiki rather than a cwd-resolved
     one (the same contract research / factory-init / staff use), or
   - **Move it to `docs_path`** (resolved via
-    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --get-docs-path "<wiki-root>"`
+    `python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --get-docs-path "<wiki-root>"`
     if not already known) and create a `source`-type stub for it.
 - **For each unmanifested raw drop** (a `.md` file under `raw/` or
   `raw/snapshots/` that `raw/MANIFEST.md` doesn't mention): offer ingestion
@@ -224,7 +224,7 @@ questions page from
 for that theme.
 
 When the target questions page **already exists**, add the new sub-question entry via
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" append-once "<questions-page>" --marker "<!-- session: <ID> -->" --heading "## Sub-questions" --text "..."` 
+`python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/session_ops.py" append-once "<questions-page>" --marker "<!-- session: <ID> -->" --heading "## Sub-questions" --text "..."` 
 with the session marker embedded in the text — never a bare edit. This construction
 prevents a crash-and-retry from duplicating the entry; only brand-new question pages
 are plain create-if-missing.
@@ -235,7 +235,7 @@ Append-once (marker = `<!-- session: <ID> -->`, embedded in the appended
 text) onto two files:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" append-once \
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/session_ops.py" append-once \
   "<wiki-root>/wiki/overview.md" \
   --marker "<!-- session: <ID> -->" \
   --heading "## What changed this quarter" \
@@ -243,7 +243,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" append-once \
 ```
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" append-once \
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/session_ops.py" append-once \
   "<wiki-root>/wiki/log/<YYYY-Qn>.md" \
   --marker "<!-- session: <ID> -->" \
   --text "## [$(date +%Y-%m-%d\ %H:%M)] session — [[<ID>]] | touched: [...] | <one narrative line> <!-- session: <ID> -->"
@@ -278,7 +278,7 @@ complaints — the kind of durable pattern a future session should already
 know about. For each such observation:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session_ops.py" jot-append \
+python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/session_ops.py" jot-append \
   --home "<factory-home>" --session "<ID>" --date "<YYYY-MM-DD>" \
   --observation "<observation text>" --observation "<another, if any>" \
   --wiki "<wiki-root>"

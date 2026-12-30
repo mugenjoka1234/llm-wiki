@@ -12,12 +12,12 @@ Scaffold a new wiki in a `<cwd>/<basename>-wiki/` container with all templates, 
 Verify the plugin is loaded:
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Pre-checks (run BEFORE asking the user any questions)
 
-1. Check if cwd is already a wiki: run `${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py --cwd "$(pwd)"`. If source is `cwd`, abort: "A wiki already exists at the current directory."
+1. Check if cwd is already a wiki: run `${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py --cwd "$(pwd)"`. If source is `cwd`, abort: "A wiki already exists at the current directory."
 
 2. Walk up parent directories to `$HOME` (or `/`, whichever comes first). If ANY ancestor contains a `CLAUDE.md` with `## Purpose`, abort: "You are inside an existing wiki at `<ancestor>`. Nested wikis are not supported."
 
@@ -66,9 +66,9 @@ cp "${CLAUDE_PLUGIN_ROOT}/assets/entity-templates/"*.md "$wiki_root/_templates/"
 3. Copy the bundled scripts:
 
 ```bash
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" "$wiki_root/scripts/lint.py"
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/capture_snapshots.py" "$wiki_root/scripts/capture_snapshots.py"
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/graphify_wiki.py" "$wiki_root/scripts/graphify_wiki.py"
+cp "${CLAUDE_PLUGIN_ROOT}/../scripts/lint.py" "$wiki_root/scripts/lint.py"
+cp "${CLAUDE_PLUGIN_ROOT}/../scripts/capture_snapshots.py" "$wiki_root/scripts/capture_snapshots.py"
+cp "${CLAUDE_PLUGIN_ROOT}/../scripts/graphify_wiki.py" "$wiki_root/scripts/graphify_wiki.py"
 ```
 
 4. Substitute placeholders using Python (handles multi-line values; sed cannot):
@@ -350,7 +350,7 @@ If called with `--parent <parent-path>` flag:
 
 2. Run the link subcommand:
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" link "$(pwd)/$wiki_root" "<parent-path>"
+   python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" link "$(pwd)/$wiki_root" "<parent-path>"
    ```
 
 3. Create the subdomains directory in the child wiki:

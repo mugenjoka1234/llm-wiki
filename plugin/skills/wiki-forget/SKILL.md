@@ -8,7 +8,7 @@ description: 'Remove a wiki from the plugin registry. Does NOT delete any files 
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -47,7 +47,7 @@ description: 'Remove a wiki from the plugin registry. Does NOT delete any files 
    - Write the filtered lines to a temp file (`registry.txt.tmp`) in the same directory, then atomically rename it to `registry.txt` — the same pattern used by `compact_registry()` in `resolve_wiki.py`.
    - Then run compaction to deduplicate any remaining duplicates:
      ```bash
-     python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --compact
+     python3 "${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --compact
      ```
 
 6. **Orphan check (federation-aware):**

@@ -8,7 +8,7 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Flow
@@ -30,14 +30,14 @@ description: Critique a wiki page. Fidelity mode (page has cited sources) — ve
    - Read each cited source's digest (follow wikilinks).
    - Build prompt:
      ```bash
-     prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+     prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
          --agent critic --wiki "$wiki_path" --mode fidelity --target "$target")
      ```
 
 4b. **Challenge mode setup:**
    - Build prompt:
      ```bash
-     prompt=$("${CLAUDE_PLUGIN_ROOT}/scripts/build_agent_prompt.py" \
+     prompt=$("${CLAUDE_PLUGIN_ROOT}/../scripts/build_agent_prompt.py" \
          --agent critic --wiki "$wiki_path" --mode challenge --target "$target")
      ```
 

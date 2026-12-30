@@ -1,5 +1,8 @@
 # context-wiki
 
+
+> **Directory edition note:** This package ships skills, agents, and assets only. Companion Python scripts live in the GitHub repository root (`scripts/`) and require a repo checkout; script-backed steps will tell you if they are unavailable. Full bundling returns after Verified status.
+
 **Institutional memory for AI agents — and the agent team that uses it.**
 
 *(Formerly `llm-wiki`; renamed to `context-wiki` in v0.3.21. The repository name is unchanged.)*
@@ -122,7 +125,7 @@ Three layers, one owner each:
 
 ## Session close
 
-There is no bundled automatic detector: run `/session-close` yourself at the end of a working session. Users who want an automatic nudge can wire `plugin/scripts/session_ops.py breadcrumb` / `session-check` into their own `SessionEnd`/`SessionStart` hooks.
+There is no bundled automatic detector: run `/session-close` yourself at the end of a working session. Users who want an automatic nudge can wire `scripts/session_ops.py breadcrumb` / `session-check` into their own `SessionEnd`/`SessionStart` hooks.
 
 ---
 

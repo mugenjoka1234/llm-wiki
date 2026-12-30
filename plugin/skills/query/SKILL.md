@@ -8,7 +8,7 @@ description: Answer a question using the wiki's pre-synthesized knowledge. Reads
 ## Preflight
 
 ```bash
-[ -d "${CLAUDE_PLUGIN_ROOT}/scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
+[ -d "${CLAUDE_PLUGIN_ROOT}/../scripts" ] || { echo "context-wiki plugin scripts not found (is the plugin installed and loaded?)"; exit 1; }
 ```
 
 ## Default posture
@@ -28,10 +28,10 @@ Parse `$ARGUMENTS` for an optional `--wiki <path>` flag before the question text
 # If user passed --wiki /path/to/wiki, use that explicitly
 if [[ "$ARGUMENTS" =~ --wiki[[:space:]]+([^[:space:]]+) ]]; then
   explicit_wiki="${BASH_REMATCH[1]}"
-  resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --wiki-path "$explicit_wiki")
+  resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --wiki-path "$explicit_wiki")
   question="${ARGUMENTS/--wiki $explicit_wiki/}"  # strip flag from question
 else
-  resolution=$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py" --cwd "$(pwd)")
+  resolution=$("${CLAUDE_PLUGIN_ROOT}/../scripts/resolve_wiki.py" --cwd "$(pwd)")
   question="$ARGUMENTS"
 fi
 ```

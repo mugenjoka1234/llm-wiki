@@ -5,7 +5,7 @@
 
 **Institutional memory for AI agents — and the agent team that uses it.**
 
-*(Formerly `llm-wiki`; renamed to `context-wiki` in v0.3.21. The repository name is unchanged.)*
+*(Directory edition lives at [github.com/mugenjoka1234/context-wiki](https://github.com/mugenjoka1234/context-wiki); this repo is the full development edition.)*
 
 Great PMs don't remember everything; they run a process: write decisions down, record who dissented, brief the team before the meeting, review the work. Your codebase has git — but your product knowledge (decisions, research, rejected options, "what would change our mind") usually lives in scattered docs and heads, where neither humans nor AI agents can reliably find it.
 
@@ -51,7 +51,7 @@ Every claim carries a trust grade (`[verified]` / `[hypothesis]` / `[REFUTED]`),
 ## Install
 
 ```bash
-claude plugin marketplace add mugenjoka1234/llm-wiki
+claude plugin marketplace add mugenjoka1234/context-wiki
 claude plugin install context-wiki@context-wiki
 ```
 
@@ -264,7 +264,7 @@ To open a second wiki in Obsidian: **Manage vaults** (icon in bottom-left corner
 
 ## Status
 
-Early, and used daily by its author. It started as one person's workflow and is shared because the pattern generalizes; expect some rough edges outside that workflow. Feedback, issues, and PRs are welcome — [open an issue](https://github.com/mugenjoka1234/llm-wiki/issues) with what you tried and what happened, and it will shape what gets fixed first.
+Early, and used daily by its author. It started as one person's workflow and is shared because the pattern generalizes; expect some rough edges outside that workflow. Feedback, issues, and PRs are welcome — [open an issue](https://github.com/mugenjoka1234/context-wiki/issues) with what you tried and what happened, and it will shape what gets fixed first.
 
 ## Tests
 

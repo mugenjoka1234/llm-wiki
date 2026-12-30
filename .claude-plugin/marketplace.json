@@ -1,11 +1,11 @@
 {
   "name": "context-wiki",
   "owner": {
-    "name": "Pranay Agrawal"
+    "name": "Pranay Narain Agrawal"
   },
   "metadata": {
     "description": "A persistent markdown wiki plus an AI-factory layer (budgeted persona teams, idempotent session close, human-gated self-improvement) for Claude Code.",
-    "version": "0.3.24"
+    "version": "0.3.25"
   },
   "plugins": [
     {
@@ -13,7 +13,7 @@
       "source": "./plugin",
       "description": "Wiki skills (research, analyze, critique, synthesize, query, lint) plus a Claude-only factory layer (staff, team, session-close, improve) — 17 skills, 6 bundled agents, on a growing markdown wiki.",
       "author": {
-        "name": "Pranay Agrawal"
+        "name": "Pranay Narain Agrawal"
       },
       "license": "MIT",
       "keywords": ["research", "wiki", "knowledge-base", "karpathy", "context-wiki"]
